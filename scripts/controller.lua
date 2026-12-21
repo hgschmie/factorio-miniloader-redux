@@ -1,6 +1,7 @@
 ------------------------------------------------------------------------
 -- controller
 ------------------------------------------------------------------------
+---@cast script +?
 assert(script)
 
 local util = require('util')
@@ -42,14 +43,18 @@ Controller.positions = {
     [defines.direction.west] = {},
 }
 
+---@type integer
 local positions = 8 -- number of "outside" positions
+---@type double
 local step = 0.25   -- increment per step
+---@type double
 local shift = 0.25  -- shift for the position (either left/right or up/down, depending on orientation)
 
 local count = 0     -- goes 0 .. 3 to choose the four sets of data
 for direction in pairs(Controller.positions) do
     local v = bit32.band(count, 1) == 1
     local h = (bit32.band(count, 2) == 2) and 1 or -1
+    ---@type double
     local pos = -0.375 -- first start position
 
     for index = 1, positions, 2 do
@@ -57,7 +62,7 @@ for direction in pairs(Controller.positions) do
         local x = v and shift or offset
         local y = v and offset or shift
 
-        Controller.positions[direction][index] = Position { x = x, y = y }
+        Controller.positions[direction][index] = Position.new { x = x, y = y }
         Controller.positions[direction][index + 1] = Position { x = v and -x or x, y = v and y or -y }
         pos = pos + step
     end
@@ -94,16 +99,19 @@ function Controller:entities()
 end
 
 --- Returns data for a given miniloader
----@param entity_id integer main unit number (== entity id)
+---@param entity_id uint64? main unit number (== entity id)
 ---@return miniloader.Data? entity
 function Controller:getEntity(entity_id)
+    assert(entity_id)
     return storage.ml_data.by_main[entity_id]
 end
 
 --- Sets or clears a miniloader entity.
----@param entity_id integer The unit_number of the primary
+---@param entity_id uint64? The unit_number of the primary
 ---@param ml_entity miniloader.Data?
 function Controller:setEntity(entity_id, ml_entity)
+    assert(entity_id)
+
     assert((ml_entity ~= nil and storage.ml_data.by_main[entity_id] == nil)
         or (ml_entity == nil and storage.ml_data.by_main[entity_id] ~= nil))
 
@@ -138,7 +146,6 @@ local function create_loader(main, config)
         position = main.position,
         direction = This.Snapping:compute_loader_direction(config),
         force = main.force,
-        type = tostring(config.loader_type),
     }
 
     if not loader then return nil end
@@ -253,9 +260,9 @@ end
 
 --- Add tag to entities to not snap miniloaders when built from blueprint.
 ---
----@param entity LuaEntity
+---@param _entity LuaEntity
 ---@return table<string, any>?
-function Controller:addSnappingTag(entity)
+function Controller:addSnappingTag(_entity)
     return {
         [const.no_snapping_tag_name] = 'true',
     }
@@ -271,14 +278,12 @@ local function entity_destroy(ml_entity)
     ml_entity.main = nil
     ml_entity.inserters[1] = nil -- do not add to the loop below, game needs to manage the main inserter
 
-    if Is.Valid(ml_entity.loader) then ml_entity.loader.destroy() end
+    if (ml_entity.loader and ml_entity.loader.valid) then ml_entity.loader.destroy() end
     ml_entity.loader = nil
 
-    if ml_entity.inserters then
-        for i = 2, #ml_entity.inserters do
-            if Is.Valid(ml_entity.inserters[i]) then ml_entity.inserters[i].destroy() end
-            ml_entity.inserters[i] = nil
-        end
+    for i = 2, #ml_entity.inserters do
+        if (ml_entity.inserters[i] and ml_entity.inserters[i].valid) then ml_entity.inserters[i].destroy() end
+        ml_entity.inserters[i] = nil
     end
 
     return true
@@ -291,8 +296,8 @@ end
 function Controller:setup(main, config, player_index)
     local entity_id = main.unit_number
 
-    ---@type miniloader.ModData
-    local inserter_data = assert(prototypes.mod_data[const.name].data[main.name])
+    local inserter_data = assert(prototypes.mod_data[const.name]).data[main.name]
+    ---@cast inserter_data miniloader.ModData
 
     -- if tags were passed in and they contain a config, use that.
     config = This.Config:createConfiguration(main, config, player_index, inserter_data.nerf_mode)
@@ -427,12 +432,11 @@ end
 ---@param ml_entity miniloader.Data
 local function configure_regular_mode(ml_entity)
     local config = ml_entity.config
-    local direction = assert(config.direction)
 
     -- connect inserters and loader
-    local back_position = Position(ml_entity.main.position):translate(direction, -1)
+    local back_position = Position(ml_entity.main.position):translate(config.direction, -1)
     local front_position = Position(ml_entity.main.position)     -- position is limited to 240 items/sec
-    local hs_front_position = Position(ml_entity.main.position):translate(direction, 0.375)
+    local hs_front_position = Position(ml_entity.main.position):translate(config.direction, 0.375)
 
     for inserter_index, inserter in pairs(ml_entity.inserters) do
         -- non-turbo mode uses the inserters
@@ -450,9 +454,13 @@ local function configure_regular_mode(ml_entity)
         -- either pickup or drop position
 
         local eight_mod = Math.one_mod(index, 8)
-        local outside_position = back_position + Controller.positions[direction][eight_mod]
-        local inside_position = front_position + Controller.positions[direction][eight_mod]
-        local hs_inside_position = hs_front_position + Controller.positions[direction][eight_mod]
+        local direction_shift = assert(assert(Controller.positions[config.direction])[eight_mod])
+        ---@type MapPosition
+        local outside_position = back_position + direction_shift
+        ---@type MapPosition
+        local inside_position = front_position + direction_shift
+        ---@type MapPosition
+        local hs_inside_position = hs_front_position + direction_shift
 
         local pickup_position = config.highspeed and hs_inside_position or inside_position
         local drop_position = outside_position
@@ -506,6 +514,8 @@ function Controller:reconfigure(ml_entity)
 
     local state = ml_entity.state
     local change_mode = (config.turbo_mode ~= state.turbo_mode) or (config.lane_filter ~= state.lane_filter)
+
+    ---@type integer[]
     local player_guis = {}
 
     if change_mode or Position(ml_entity.main.position) ~= Position(ml_entity.loader.position) then

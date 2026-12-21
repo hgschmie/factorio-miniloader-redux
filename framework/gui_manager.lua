@@ -1,6 +1,7 @@
 ------------------------------------------------------------------------
 -- Manage GUIs and GUI state -- loosely inspired by flib
 ------------------------------------------------------------------------
+---@cast script +?
 assert(script)
 assert(Framework)
 

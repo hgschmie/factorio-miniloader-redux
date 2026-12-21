@@ -1,6 +1,7 @@
 ------------------------------------------------------------------------
 -- snapping logic
 ------------------------------------------------------------------------
+---@cast script +?
 assert(script)
 
 local Is = require('stdlib.utils.is')
@@ -28,8 +29,7 @@ local loader_types = {
 ---@param entity LuaEntity
 ---@return miniloader.LoaderDirection?
 local function get_loader_type(entity)
-    if not Is.Valid(entity) then return end
-    assert(entity)
+    if not (entity and entity.valid) then return end
     if loader_types[entity.type] then return loader_types[entity.type](entity) --[[@as miniloader.LoaderDirection ]] end
     return nil
 end
@@ -93,9 +93,7 @@ function Snapping:correct_direction(direction, pre_build)
     end
 
     -- correct blueprint rotation
-    if pre_build.direction then
-        corrected_direction = (corrected_direction + pre_build.direction) % DIRECTION_SIZE
-    end
+    corrected_direction = (corrected_direction + pre_build.direction) % DIRECTION_SIZE
 
     return corrected_direction
 end
@@ -212,7 +210,7 @@ function Snapping:snapToNeighbor(ml_entity)
     end
 end
 
----@param entity LuaEntity
+---@param entity LuaEntity?
 ---@param no_snapping boolean?
 function Snapping:updateNeighborLoaders(entity, no_snapping)
     if not (entity and entity.valid) then return end

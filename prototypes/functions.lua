@@ -14,6 +14,7 @@ local const = require('lib.constants')
 
 local FORMAT_STRING = '%.2fk%s'
 
+---@diagnostic disable-next-line: call-non-callable
 local inserter_connector_definitions = circuit_connector_definitions.create_vector(universal_connector_template, {
     { variation = 0, main_offset = util.by_pixel(5, -3), shadow_offset = util.by_pixel(9, 1), show_shadow = false },   -- North
     { variation = 6, main_offset = util.by_pixel(0, -2), shadow_offset = util.by_pixel(4, 3), show_shadow = false },   -- West
@@ -184,7 +185,7 @@ local function create_entity(params)
     ---@type data.VoidEnergySource
     local void_energy = { type = 'void' }
 
-    ---@type data.ElectricEnergySource|data.VoidEnergySource|data.BurnerEnergySource
+    ---@type data.ElectricEnergySource|data.VoidEnergySource
     local primary_energy = {
         type = 'electric',
         usage_priority = 'secondary-input',

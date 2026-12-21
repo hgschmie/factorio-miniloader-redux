@@ -58,7 +58,7 @@
 
 ---@class miniloader.Storage
 ---@field count integer
----@field by_main table<number, miniloader.Data>
+---@field by_main table<integer, miniloader.Data>
 ---@field open_guis table<integer, miniloader.Data>
 
 --- for 1.0, config works differently. It contains all of the config settings detached from
@@ -67,7 +67,7 @@
 ---@class miniloader.Config
 ---@field enabled boolean                                Is this miniloader active? (FIXME - has no function right now)
 ---@field loader_type miniloader.LoaderDirection         Direction of the loader. The loader_type and the direction combined define the direction of the loader entity
----@field direction defines.direction?                   Direction of the miniloader. This is always the inserter direction and is never changed by the mod (only by player interaction)
+---@field direction defines.direction                    Direction of the miniloader. This is always the inserter direction and is never changed by the mod (only by player interaction)
 ---@field highspeed boolean?                             Speed > 240 items/sec ?
 ---@field nerf_mode boolean?                             Loader is really dumb (no filters, connections etc.)
 ---@field turbo_mode boolean                             1.0 Run in "turbo" mode (only belt <-> container, but very fast)
@@ -80,7 +80,7 @@
 ---@field filters ItemFilter[]                           1.0 Inserter/Loader maps to set_filter/get_filter
 ---@field filter_mode PrototypeFilterMode                1.0 Inserter - filter_mode/use_filters Loader - loader_filter_mode
 ---@field read_transfers boolean                         1.0 Loader - maps to circuit_read_transfers
----@field spoil_priority SpoilPriority                   1.0 Inserter - maps to inserter_spoil_priority (not available in turbo mode)
+---@field spoil_priority SpoilPriority?                  1.0 Inserter - maps to inserter_spoil_priority (not available in turbo mode)
 ---@field stack_size integer                             1.0 Stack size if stacking is supported
 ---@field spill_mode boolean                             1.1 Spill mode. True: spill items, False: discard items.
 

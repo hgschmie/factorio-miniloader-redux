@@ -1,6 +1,7 @@
 --------------------------------------------------------------------------------
 -- event setup for the mod
 --------------------------------------------------------------------------------
+---@cast script +?
 assert(script)
 
 local Direction = require('stdlib.area.direction')
@@ -15,6 +16,7 @@ local tools = require('framework.tools')
 
 local const = require('lib.constants')
 
+---@type miniloader.Migration?
 local migration = require('scripts.migration')
 
 --------------------------------------------------------------------------------
@@ -32,6 +34,7 @@ local function on_entity_created(event)
     ---@type ff2.ghost_manager.PreBuild?
     local pre_build
 
+    ---@type miniloader.Config?, boolean
     local config, no_snapping = nil, false
 
     -- see if a ghost (with tags) from a blueprint is replaced
@@ -160,7 +163,7 @@ end
 local function on_undo_redo_applied(event)
     for _, action in pairs(event.actions) do
         if action.type == 'copy-entity-settings' and action.target and action.entity_with_previous_settings then
-            local inserter = game.surfaces[action.surface_index].find_entity(action.target.name, action.target.position)
+            local inserter = assert(game.surfaces[action.surface_index]).find_entity(action.target.name, action.target.position)
             if inserter and inserter.valid then
                 local ml_entity = This.MiniLoader:getEntity(inserter.unit_number)
                 if ml_entity then

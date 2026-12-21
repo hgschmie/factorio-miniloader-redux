@@ -197,11 +197,12 @@ function FrameworkSettings:player_settings(player_index)
 end
 
 --- Access a single player settings. If no player index is given, use the default player settings in settings.player.
----@param name string
+---@param name string?
 ---@param player_index integer? The current player index.
 ---@param new_value FrameworkSettingValue?
 ---@return FrameworkSettingValue? result
 function FrameworkSettings:player_setting(name, player_index, new_value)
+    assert(name)
     local value = self:player_settings(player_index)[name]
     if new_value ~= nil then
         self:set_setting('player', name, new_value, player_index)

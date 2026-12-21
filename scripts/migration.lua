@@ -1,13 +1,13 @@
 --------------------------------------------------------------------------------
 -- loader migration
 --------------------------------------------------------------------------------
+---@cast script +?
 assert(script)
 
 local util = require('util')
 
 local Position = require('stdlib.area.position')
 local Is = require('stdlib.utils.is')
-local table = require('stdlib.utils.table')
 
 local const = require('lib.constants')
 
@@ -68,7 +68,7 @@ function Migration:migrateLoader(surface, loader)
 
     -- create new main entity in the same spot
     local main = surface.create_entity {
-        name = self.migrations[loader.name],
+        name = assert(self.migrations[loader.name]),
         position = loader.position,
         direction = loader.direction,
         quality = loader.quality,
@@ -89,7 +89,7 @@ function Migration:migrateLoader(surface, loader)
     local has_wires = copy_wire_connections(loader, main)
     -- fix up config
     if not has_wires then ml_entity.config.circuit_enable_disable = false end
-    if loader_type then ml_entity.config.loader_type = loader_type end
+    ml_entity.config.loader_type = loader_type
 
     -- reconfigure the loader. This syncs the configuration across all the
     -- inserters and reorients loader and inserters
@@ -186,7 +186,9 @@ function BlueprintMigrator:executeMigration(migration_object)
 
     local blueprint_entities = util.copy(migration_object.get_blueprint_entities())
     if (self:migrateBlueprintEntities(blueprint_entities)) then
-        migration_object.set_blueprint_entities(blueprint_entities)
+        if blueprint_entities then
+            migration_object.set_blueprint_entities(blueprint_entities)
+        end
         return true
     end
 
@@ -241,7 +243,7 @@ function Migration:migrateTechnologies()
         for prefix, migration in pairs(const:migrations()) do
             local technology_name = prefix .. 'miniloader'
             if force.technologies[technology_name] then
-                force.technologies[migration].researched = force.technologies[technology_name].researched
+                assert(force.technologies[migration]).researched = force.technologies[technology_name].researched
             end
         end
     end
