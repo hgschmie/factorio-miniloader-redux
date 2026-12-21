@@ -164,9 +164,10 @@ function FrameworkSettings:startup_settings()
 end
 
 --- Access a single startup setting.
----@param name string
+---@param name string?
 ---@return FrameworkSettingValue? result
 function FrameworkSettings:startup_setting(name)
+    assert(name)
     return self:startup_settings()[name]
 end
 

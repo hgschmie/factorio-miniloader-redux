@@ -41,80 +41,79 @@ local SPEED_SETTINGS = {
         rotation_speed = 0.075,
         inserter_pairs = 1,
         stack_size_bonus = 0,
-        power_correction = 90/181,
+        power_correction = 90 / 181,
     },
     speed_30 = {
         items_per_second = 30,
         rotation_speed = 0.125,
         inserter_pairs = 1,
         stack_size_bonus = 0,
-        power_correction = 226/228, -- Fast
+        power_correction = 226 / 228, -- Fast
     },
     speed_45 = {
         items_per_second = 45,
         rotation_speed = 0.125,
         inserter_pairs = 1,
         stack_size_bonus = 1,
-        power_correction = 380/256, -- 1.43,
+        power_correction = 380 / 256, -- 1.43,
     },
     speed_60 = {
         items_per_second = 60,
         rotation_speed = 0.25,
         inserter_pairs = 1,
         stack_size_bonus = 0,
-        power_correction = 544/276, -- Turbo
+        power_correction = 544 / 276, -- Turbo
     },
     speed_75 = {
         items_per_second = 75,
         rotation_speed = 0.1875,
         inserter_pairs = 1,
         stack_size_bonus = 3,
-        power_correction = 717/292, -- PRO-1
+        power_correction = 717 / 292, -- PRO-1
     },
     speed_90 = {
         items_per_second = 90,
         rotation_speed = 0.25,
         inserter_pairs = 1,
         stack_size_bonus = 3,
-        power_correction = 897/305, -- Ultra fast
+        power_correction = 897 / 305, -- Ultra fast
     },
     speed_105 = {
         items_per_second = 105,
         rotation_speed = 0.25,
         inserter_pairs = 1,
         stack_size_bonus = 5,
-        power_correction = 1080/317, -- PRO-2
+        power_correction = 1080 / 317, -- PRO-2
     },
     speed_180 = {
         items_per_second = 180,
         rotation_speed = 0.5,
         inserter_pairs = 2,
         stack_size_bonus = 2,
-        power_correction = 2070/703, -- Extreme fast
+        power_correction = 2070 / 703, -- Extreme fast
     },
     speed_270 = {
         items_per_second = 270,
         rotation_speed = 0.5,
         inserter_pairs = 3,
         stack_size_bonus = 2,
-        power_correction = 3350/1130, -- Ultra express
+        power_correction = 3350 / 1130, -- Ultra express
     },
     speed_360 = {
         items_per_second = 360,
         rotation_speed = 0.5,
         inserter_pairs = 4,
         stack_size_bonus = 2,
-        power_correction = 4700/1200, -- Extreme express
+        power_correction = 4700 / 1200, -- Extreme express
     },
     speed_450 = {
         items_per_second = 450,
         rotation_speed = 0.5,
         inserter_pairs = 4,
         stack_size_bonus = 7,
-        power_correction = 6090/1650, -- Ultimate
+        power_correction = 6090 / 1650, -- Ultimate
     },
 }
-
 
 -- contains switches for all enabled game modes. The keys are the canonical
 -- values stores in the supported_mods table above.
@@ -133,66 +132,82 @@ end
 ---@type table<string, miniloader.PrototypeProcessor>)
 local prototype_processors = {
     space_exploration = function(prototype)
-        ---@diagnostic disable-next-line:inject-field
+        ---@diagnostic disable-next-line: inject-field
         prototype.se_allow_in_space = false
-    end
+    end,
 }
 
+---@param name string
+---@return boolean
+local function startup_setting(name)
+    return (settings.startup[name] and settings.startup[name].value == true) or false
+end
+
+---@return boolean
 local function check_base()
-    return game_mode.base
+    return game_mode.base or false
 end
 
+---@return boolean
 local function check_space_age()
-    return game_mode.space_age
+    return game_mode.space_age or false
 end
 
+---@return boolean
 local function check_chute()
     return Framework.settings:startup_setting(const.settings_names.chute_loader) == true
 end
 
+---@return boolean
 local function check_matt()
-    return game_mode.matt
+    return game_mode.matt or false
 end
 
+---@return boolean
 local function check_krastorio()
-    return game_mode.krastorio
+    return game_mode.krastorio or false
 end
 
+---@return boolean
 local function check_bob()
-    return game_mode.bob and (settings.startup['bobmods-logistics-beltoverhaul'].value == true)
+    return (game_mode.bob and startup_setting('bobmods-logistics-beltoverhaul')) or false
 end
 
+---@return boolean
 local function check_adv_furnace_2()
     -- that thing is a hot mess...
-    local logistics_enabled = settings.startup['logist'] and settings.startup['logist'].value or false
-    return game_mode.adv_furnace_2 and logistics_enabled
+    return (game_mode.adv_furnace_2 and startup_setting('logist')) or false
 end
 
+---@return boolean
 local function check_space_exploration()
-    return game_mode.space_exploration
+    return game_mode.space_exploration or false
 end
 
+---@return boolean
 local function check_turbo_belt()
-    return game_mode.turbo_belt
+    return game_mode.turbo_belt or false
 end
 
----@return VoidEnergySource energy_source
+---@return data.VoidEnergySource energy_source
 ---@return number consumption_amount
 ---@return number drain_amount
 local function energy_void()
     return { type = 'void' }, 0, 0
 end
 
----@param prototype EntityWithOwnerPrototype
+---@param prototype data.EntityWithOwnerPrototype
 local function allow_in_space(prototype)
-    ---@diagnostic disable-next-line:inject-field
+    ---@diagnostic disable-next-line: inject-field
     prototype.se_allow_in_space = true
 end
 
 -- highest available loader tier in the base / space age game
 local max_loader = check_space_age() and 'turbo' or 'express'
 
----@param data table<string, any>
+---@generic T
+---@param data table<string, T[]>
+---@return T[]
 local function select_data(data)
     for name, present in pairs(game_mode) do
         if present then
@@ -226,31 +241,39 @@ local loaders = {
             -- tweak the regular loader to accommodate for that
             local previous = game_mode.bob and 'bob-basic' or 'chute'
 
-            return {
+            ---@type miniloader.LoaderTemplate
+            local template = {
                 order = 'd[a]-m',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('ffc340d9'),
+                tint = util.color('ffc340d9'), --[[@as data.Color]]
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt']['transport-belt'].speed,
                 stack = STACKING_ENABLED,
                 upgrade_from = const:name_from_prefix(previous),
                 ingredients = function()
-                    return select_data {
-                        base = {
-                            { type = 'item', name = 'underground-belt', amount = 1 },
-                            { type = 'item', name = 'steel-plate',      amount = 4 },
-                            { type = 'item', name = 'inserter',         amount = 2 },
-                        },
-                    }
+                    return select_data(
+                        {
+                            base = {
+                                { type = 'item', name = 'underground-belt', amount = 1 },
+                                { type = 'item', name = 'steel-plate', amount = 4 },
+                                { type = 'item', name = 'inserter', amount = 2 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
-                    return select_data {
-                        base = { 'logistics', 'steel-processing', 'electronics' },
-                        bob_electronics = { 'logistics', 'steel-processing', 'bob-electronics' },
-                    }
+                    return select_data(
+                        {
+                            base = { 'logistics', 'steel-processing', 'electronics' },
+                            bob_electronics = { 'logistics', 'steel-processing', 'bob-electronics' },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 speed_config = SPEED_SETTINGS.speed_15,
             }
+
+            return template
         end,
     },
     -- fast miniloader, base game
@@ -263,28 +286,33 @@ local loaders = {
                 order = 'd[a]-n',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('e31717d9'),
+                tint = util.color('e31717d9'), --[[@as data.Color]]
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
                 upgrade_from = const:name_from_prefix(previous),
                 ingredients = function()
-                    return select_data {
-                        base = {
-                            { type = 'item', name = const:name_from_prefix(previous),  amount = 1 },
-                            { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
-                            { type = 'item', name = dash_prefix .. 'inserter',         amount = 2 },
-                        },
-                        bob = {
-                            { type = 'item', name = const:name_from_prefix(previous),  amount = 1 },
-                            { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
-                            { type = 'item', name = 'long-handed-inserter',            amount = 2 },
-                        },
-                    }
+                    return select_data(
+                        {
+                            base = {
+                                { type = 'item', name = const:name_from_prefix(previous), amount = 1 },
+                                { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
+                                { type = 'item', name = dash_prefix .. 'inserter', amount = 2 },
+                            },
+                            bob = {
+                                { type = 'item', name = const:name_from_prefix(previous), amount = 1 },
+                                { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
+                                { type = 'item', name = 'long-handed-inserter', amount = 2 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
-                    return select_data {
-                        base = { 'logistics-2', const:name_from_prefix(''), },
-                    }
+                    return select_data(
+                        {
+                            base = { 'logistics-2', const:name_from_prefix('') },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 speed_config = SPEED_SETTINGS.speed_30,
             }
@@ -300,28 +328,33 @@ local loaders = {
                 order = 'd[a]-o',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('43c0fad9'),
+                tint = util.color('43c0fad9'), --[[@as data.Color]]
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
                 upgrade_from = const:name_from_prefix(previous),
                 ingredients = function()
-                    return select_data {
-                        base = {
-                            { type = 'item', name = const:name_from_prefix(previous),  amount = 1 },
-                            { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
-                            { type = 'item', name = 'bulk-inserter',                   amount = 2 },
-                        },
-                        bob = {
-                            { type = 'item', name = const:name_from_prefix(previous),  amount = 1 },
-                            { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
-                            { type = 'item', name = 'fast-inserter',                   amount = 2 },
-                        },
-                    }
+                    return select_data(
+                        {
+                            base = {
+                                { type = 'item', name = const:name_from_prefix(previous), amount = 1 },
+                                { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
+                                { type = 'item', name = 'bulk-inserter', amount = 2 },
+                            },
+                            bob = {
+                                { type = 'item', name = const:name_from_prefix(previous), amount = 1 },
+                                { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
+                                { type = 'item', name = 'fast-inserter', amount = 2 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
-                    return select_data {
-                        base = { 'logistics-3', const:name_from_prefix('fast'), },
-                    }
+                    return select_data(
+                        {
+                            base = { 'logistics-3', const:name_from_prefix('fast') },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 speed_config = SPEED_SETTINGS.speed_45,
             }
@@ -342,33 +375,36 @@ local loaders = {
                 order = 'd[a]-p',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = check_bob() and util.color('b700ff') or util.color('A8D550d9'),
+                tint = check_bob() and util.color('b700ff') or util.color('A8D550d9'), --[[@as data.Color]]
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
                 upgrade_from = const:name_from_prefix(previous),
                 corpse_gfx = ((check_space_age() or check_turbo_belt()) and 'turbo') or 'express',
                 ingredients = function()
-                    local inserter = check_bob()
-                        and ((settings.startup['bobmods-logistics-inserteroverhaul'].value == true)
-                            and 'bob-turbo-inserter'
-                            or 'bob-express-inserter')
+                    ---@type string
+                    local inserter = (check_bob() and (startup_setting('bobmods-logistics-inserteroverhaul') and 'bob-turbo-inserter' or 'bob-express-inserter'))
                         or 'bulk-inserter'
 
-                    return select_data {
-                        base = {
-                            { type = 'item', name = const:name_from_prefix(previous),  amount = 1 },
-                            { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
-                            { type = 'item', name = inserter,                          amount = 2 },
-                        },
-                    }
+                    return select_data(
+                        {
+                            base = {
+                                { type = 'item', name = const:name_from_prefix(previous), amount = 1 },
+                                { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
+                                { type = 'item', name = inserter, amount = 2 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
-                    return select_data {
-                        -- space age and turbo belt are mutually exclusive
-                        space_age = { 'turbo-transport-belt', 'metallurgic-science-pack', const:name_from_prefix('express'), },
-                        turbo_belt = { 'turbo-transport-belt', const:name_from_prefix('express'), },
-                        bob = { 'logistics-4', const:name_from_prefix(previous), },
-                    }
+                    return select_data(
+                        {
+                            -- space age and turbo belt are mutually exclusive
+                            space_age = { 'turbo-transport-belt', 'metallurgic-science-pack', const:name_from_prefix('express') },
+                            turbo_belt = { 'turbo-transport-belt', const:name_from_prefix('express') },
+                            bob = { 'logistics-4', const:name_from_prefix(previous) },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 speed_config = SPEED_SETTINGS.speed_60,
             }
@@ -385,30 +421,37 @@ local loaders = {
                 order = 'd[a]-h',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('b7410e'),
+                tint = util.color('b7410e'), --[[@as data.Color]]
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt']['transport-belt'].speed / 4,
                 stack = false,
                 energy_source = energy_void,
                 research_trigger = {
-                    type = 'craft-item', item = 'iron-gear-wheel', count = 100,
+                    type = 'craft-item',
+                    item = 'iron-gear-wheel',
+                    count = 100,
                 },
                 corpse_gfx = '',
                 belt_gfx = gfx,
                 nerf_mode = true,
                 ingredients = function()
-                    return select_data {
-                        base = {
-                            { type = 'item', name = 'transport-belt',  amount = 1 },
-                            { type = 'item', name = 'iron-plate',      amount = 4 },
-                            { type = 'item', name = 'burner-inserter', amount = 2 },
-                        },
-                    }
+                    return select_data(
+                        {
+                            base = {
+                                { type = 'item', name = 'transport-belt', amount = 1 },
+                                { type = 'item', name = 'iron-plate', amount = 4 },
+                                { type = 'item', name = 'burner-inserter', amount = 2 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
                     local technology = game_mode.bob and 'logistics-0' or 'logistics'
-                    return select_data {
-                        base = { technology },
-                    }
+                    return select_data(
+                        {
+                            base = { technology },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 speed_config = SPEED_SETTINGS.speed_3_75,
             }
@@ -428,25 +471,30 @@ local loaders = {
                 order = 'd[b]-a',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('2ac217'),
+                tint = util.color('2ac217'), --[[@as data.Color]]
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
                 upgrade_from = const:name_from_prefix(previous),
-                corpse_gfx = max_loader, -- animations, explosion etc.
+                corpse_gfx = max_loader,     -- animations, explosion etc.
                 entity_gfx = 'matt',
                 ingredients = function()
-                    return select_data {
-                        matt = {
-                            { type = 'item', name = const:name_from_prefix(previous),  amount = 1 },
-                            { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
-                            { type = 'item', name = 'bulk-inserter',                   amount = 4 },
-                        },
-                    }
+                    return select_data(
+                        {
+                            matt = {
+                                { type = 'item', name = const:name_from_prefix(previous), amount = 1 },
+                                { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
+                                { type = 'item', name = 'bulk-inserter', amount = 4 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
-                    return select_data {
-                        matt = { 'logistics-4', const:name_from_prefix(previous), },
-                    }
+                    return select_data(
+                        {
+                            matt = { 'logistics-4', const:name_from_prefix(previous) },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 speed_config = SPEED_SETTINGS.speed_90,
             }
@@ -461,25 +509,30 @@ local loaders = {
                 order = 'd[b]-b',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('c34722'),
+                tint = util.color('c34722'), --[[@as data.Color]]
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
                 upgrade_from = const:name_from_prefix(previous),
-                corpse_gfx = max_loader, -- animations, explosion etc.
+                corpse_gfx = max_loader,     -- animations, explosion etc.
                 entity_gfx = 'matt',
                 ingredients = function()
-                    return select_data {
-                        matt = {
-                            { type = 'item', name = const:name_from_prefix(previous),  amount = 2 },
-                            { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
-                            { type = 'item', name = 'bulk-inserter',                   amount = 2 },
-                        },
-                    }
+                    return select_data(
+                        {
+                            matt = {
+                                { type = 'item', name = const:name_from_prefix(previous), amount = 2 },
+                                { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
+                                { type = 'item', name = 'bulk-inserter', amount = 2 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
-                    return select_data {
-                        matt = { 'logistics-5', const:name_from_prefix(previous), },
-                    }
+                    return select_data(
+                        {
+                            matt = { 'logistics-5', const:name_from_prefix(previous) },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 speed_config = SPEED_SETTINGS.speed_180,
             }
@@ -494,25 +547,30 @@ local loaders = {
                 order = 'd[b]-c',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('5a17c2'),
+                tint = util.color('5a17c2'), --[[@as data.Color]]
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
                 upgrade_from = const:name_from_prefix(previous),
-                corpse_gfx = max_loader, -- animations, explosion etc.
+                corpse_gfx = max_loader,     -- animations, explosion etc.
                 entity_gfx = 'matt',
                 ingredients = function()
-                    return select_data {
-                        matt = {
-                            { type = 'item', name = const:name_from_prefix(previous),  amount = 2 },
-                            { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
-                            { type = 'item', name = 'bulk-inserter',                   amount = 2 },
-                        },
-                    }
+                    return select_data(
+                        {
+                            matt = {
+                                { type = 'item', name = const:name_from_prefix(previous), amount = 2 },
+                                { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
+                                { type = 'item', name = 'bulk-inserter', amount = 2 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
-                    return select_data {
-                        matt = { 'logistics-6', const:name_from_prefix(previous), },
-                    }
+                    return select_data(
+                        {
+                            matt = { 'logistics-6', const:name_from_prefix(previous) },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 speed_config = SPEED_SETTINGS.speed_270,
             }
@@ -527,25 +585,30 @@ local loaders = {
                 order = 'd[b]-d',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('1146d4'),
+                tint = util.color('1146d4'), --[[@as data.Color]]
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
                 upgrade_from = const:name_from_prefix(previous),
-                corpse_gfx = max_loader, -- animations, explosion etc.
+                corpse_gfx = max_loader,     -- animations, explosion etc.
                 entity_gfx = 'matt',
                 ingredients = function()
-                    return select_data {
-                        matt = {
-                            { type = 'item', name = const:name_from_prefix(previous),  amount = 2 },
-                            { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
-                            { type = 'item', name = 'bulk-inserter',                   amount = 2 },
-                        },
-                    }
+                    return select_data(
+                        {
+                            matt = {
+                                { type = 'item', name = const:name_from_prefix(previous), amount = 2 },
+                                { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
+                                { type = 'item', name = 'bulk-inserter', amount = 2 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
-                    return select_data {
-                        matt = { 'logistics-7', const:name_from_prefix(previous), },
-                    }
+                    return select_data(
+                        {
+                            matt = { 'logistics-7', const:name_from_prefix(previous) },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 speed_config = SPEED_SETTINGS.speed_360,
             }
@@ -560,25 +623,30 @@ local loaders = {
                 order = 'd[b]-e',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('a6a6a6'),
+                tint = util.color('a6a6a6'), --[[@as data.Color]]
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
                 upgrade_from = const:name_from_prefix(previous),
-                corpse_gfx = max_loader, -- animations, explosion etc.
+                corpse_gfx = max_loader,     -- animations, explosion etc.
                 entity_gfx = 'matt',
                 ingredients = function()
-                    return select_data {
-                        matt = {
-                            { type = 'item', name = const:name_from_prefix(previous),  amount = 2 },
-                            { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
-                            { type = 'item', name = 'bulk-inserter',                   amount = 2 },
-                        },
-                    }
+                    return select_data(
+                        {
+                            matt = {
+                                { type = 'item', name = const:name_from_prefix(previous), amount = 2 },
+                                { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
+                                { type = 'item', name = 'bulk-inserter', amount = 2 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
-                    return select_data {
-                        matt = { 'logistics-8', const:name_from_prefix(previous), },
-                    }
+                    return select_data(
+                        {
+                            matt = { 'logistics-8', const:name_from_prefix(previous) },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 speed_config = SPEED_SETTINGS.speed_450,
             }
@@ -598,24 +666,29 @@ local loaders = {
                 order = 'd[c]-a',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('22ec17'),
+                tint = util.color('22ec17'), --[[@as data.Color]]
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
                 upgrade_from = const:name_from_prefix(previous),
                 explosion_gfx = '',
                 ingredients = function()
-                    return select_data {
-                        krastorio = {
-                            { type = 'item', name = const:name_from_prefix(previous),  amount = 1 },
-                            { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
-                            { type = 'item', name = 'kr-rare-metals',                  amount = 10 },
-                        },
-                    }
+                    return select_data(
+                        {
+                            krastorio = {
+                                { type = 'item', name = const:name_from_prefix(previous), amount = 1 },
+                                { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
+                                { type = 'item', name = 'kr-rare-metals', amount = 10 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
-                    return select_data {
-                        krastorio = { 'kr-logistic-4', const:name_from_prefix(previous), },
-                    }
+                    return select_data(
+                        {
+                            krastorio = { 'kr-logistic-4', const:name_from_prefix(previous) },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 speed_config = SPEED_SETTINGS.speed_60,
             }
@@ -630,24 +703,29 @@ local loaders = {
                 order = 'd[c]-b',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('d201f7'),
+                tint = util.color('d201f7'), --[[@as data.Color]]
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
                 upgrade_from = const:name_from_prefix(previous),
                 explosion_gfx = '',
                 ingredients = function()
-                    return select_data {
-                        krastorio = {
-                            { type = 'item', name = const:name_from_prefix(previous),  amount = 1 },
-                            { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
-                            { type = 'item', name = 'kr-imersium-gear-wheel',          amount = 10 },
-                        },
-                    }
+                    return select_data(
+                        {
+                            krastorio = {
+                                { type = 'item', name = const:name_from_prefix(previous), amount = 1 },
+                                { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
+                                { type = 'item', name = 'kr-imersium-gear-wheel', amount = 10 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
-                    return select_data {
-                        krastorio = { 'kr-logistic-5', const:name_from_prefix(previous), },
-                    }
+                    return select_data(
+                        {
+                            krastorio = { 'kr-logistic-5', const:name_from_prefix(previous) },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 speed_config = SPEED_SETTINGS.speed_90,
             }
@@ -664,21 +742,21 @@ local loaders = {
             local previous = 'chute'
 
             return {
-                order = 'd[a]-l', -- slower than standard, faster than chute
+                order = 'd[a]-l',            -- slower than standard, faster than chute
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('c3c3c3'),
+                tint = util.color('c3c3c3'), --[[@as data.Color]]
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 upgrade_from = const:name_from_prefix(previous),
-                corpse_gfx = '', -- use basic graphics for explosion and remnants
+                corpse_gfx = '',             -- use basic graphics for explosion and remnants
                 ingredients = function()
                     local ingredients = {
                         { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
-                        { type = 'item', name = 'bob-steam-inserter',              amount = 2 },
+                        { type = 'item', name = 'bob-steam-inserter', amount = 2 },
                     }
 
-                    ingredients[#ingredients + 1] = check_chute()
-                        and { type = 'item', name = const:name_from_prefix(previous), amount = 1 }
+                    ingredients[#ingredients + 1] = check_chute() and { type = 'item', name = const:name_from_prefix(previous), amount = 1 }
                         or { type = 'item', name = 'iron-plate', amount = 4 }
 
                     return ingredients
@@ -692,7 +770,9 @@ local loaders = {
                     return prerequisites
                 end,
                 research_trigger = {
-                    type = 'craft-item', item = 'iron-gear-wheel', count = 200,
+                    type = 'craft-item',
+                    item = 'iron-gear-wheel',
+                    count = 200,
                 },
                 energy_source = energy_void,
                 -- I really would like to make this steam powered just as the steam inserter
@@ -720,32 +800,35 @@ local loaders = {
                 order = 'd[a]-r',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('1aeb2e'),
+                tint = util.color('1aeb2e'), --[[@as data.Color]]
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
                 upgrade_from = const:name_from_prefix(previous),
-                corpse_gfx = '', -- use basic graphics for explosion and remnants
+                corpse_gfx = '',             -- use basic graphics for explosion and remnants
                 ingredients = function()
-                    local inserter = (settings.startup['bobmods-logistics-inserteroverhaul'].value == true)
-                        and 'bob-express-inserter'
-                        or 'bob-express-bulk-inserter'
-                    return select_data {
-                        bob = {
-                            { type = 'item', name = const:name_from_prefix(previous),  amount = 1 },
-                            { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
-                            { type = 'item', name = inserter,                          amount = 2 },
-                        },
-                    }
+                    ---@type string
+                    local inserter = startup_setting('bobmods-logistics-inserteroverhaul') and 'bob-express-inserter' or 'bob-express-bulk-inserter'
+                    return select_data(
+                        {
+                            bob = {
+                                { type = 'item', name = const:name_from_prefix(previous), amount = 1 },
+                                { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
+                                { type = 'item', name = inserter, amount = 2 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
-                    return select_data {
-                        bob = { 'logistics-5', const:name_from_prefix(previous), },
-                    }
+                    return select_data(
+                        {
+                            bob = { 'logistics-5', const:name_from_prefix(previous) },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 speed_config = SPEED_SETTINGS.speed_75,
             }
         end,
-
     },
     ['af2-pro-1'] = {
         condition = check_adv_furnace_2,
@@ -756,26 +839,32 @@ local loaders = {
                 order = 'd[d]-a',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('eea500'),
+                tint = util.color('eea500'), --[[@as data.Color]]
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt']['transport-belt-pro'].speed,
                 stack = STACKING_ENABLED,
                 upgrade_from = const:name_from_prefix(previous),
-                corpse_gfx = '', -- use basic graphics for explosion and remnants
+                corpse_gfx = '',             -- use basic graphics for explosion and remnants
                 ingredients = function()
-                    return select_data {
-                        adv_furnace_2 = {
-                            { type = 'item', name = const:name_from_prefix(previous), amount = 1 },
-                            { type = 'item', name = 'underground-belt-pro',           amount = 1 },
-                            { type = 'item', name = 'loader-pro-02',                  amount = 2 },
-                        },
-                    }
+                    return select_data(
+                        {
+                            adv_furnace_2 = {
+                                { type = 'item', name = const:name_from_prefix(previous), amount = 1 },
+                                { type = 'item', name = 'underground-belt-pro', amount = 1 },
+                                { type = 'item', name = 'loader-pro-02', amount = 2 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
-                    return select_data {
-                        adv_furnace_2 = { 'logistics-3', const:name_from_prefix(previous), },
-                    }
+                    return select_data(
+                        {
+                            adv_furnace_2 = { 'logistics-3', const:name_from_prefix(previous) },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 belt_color_selector = function(loader)
+                    ---@diagnostic disable-next-line: need-check-nil
                     loader.belt_animation_set = util.copy(assert(data.raw['underground-belt']['underground-belt-pro'].belt_animation_set))
                 end,
                 speed_config = SPEED_SETTINGS.speed_75,
@@ -791,26 +880,32 @@ local loaders = {
                 order = 'd[d]-b',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('00fd53'),
+                tint = util.color('00fd53'), --[[@as data.Color]]
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt']['transport-belt-pro2'].speed,
                 stack = STACKING_ENABLED,
                 upgrade_from = const:name_from_prefix(previous),
-                corpse_gfx = '', -- use basic graphics for explosion and remnants
+                corpse_gfx = '',             -- use basic graphics for explosion and remnants
                 ingredients = function()
-                    return select_data {
-                        adv_furnace_2 = {
-                            { type = 'item', name = const:name_from_prefix(previous), amount = 1 },
-                            { type = 'item', name = 'underground-belt-pro2',          amount = 1 },
-                            { type = 'item', name = 'loader-pro-03',                  amount = 2 },
-                        },
-                    }
+                    return select_data(
+                        {
+                            adv_furnace_2 = {
+                                { type = 'item', name = const:name_from_prefix(previous), amount = 1 },
+                                { type = 'item', name = 'underground-belt-pro2', amount = 1 },
+                                { type = 'item', name = 'loader-pro-03', amount = 2 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
-                    return select_data {
-                        adv_furnace_2 = { 'logistics-3', const:name_from_prefix(previous), },
-                    }
+                    return select_data(
+                        {
+                            adv_furnace_2 = { 'logistics-3', const:name_from_prefix(previous) },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 belt_color_selector = function(loader)
+                    ---@diagnostic disable-next-line: need-check-nil
                     loader.belt_animation_set = util.copy(assert(data.raw['underground-belt']['underground-belt-pro2'].belt_animation_set))
                 end,
                 speed_config = SPEED_SETTINGS.speed_105,
@@ -830,22 +925,27 @@ local loaders = {
                 subgroup = 'belt',
                 stack_size = 50,
                 tint = { r = 240 / 255, g = 240 / 255, b = 240 / 255, a = 125 / 255 },
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
                 corpse_gfx = 'express',
                 ingredients = function()
-                    return select_data {
-                        space_exploration = {
-                            { type = 'item', name = dash_prefix .. 'transport-belt',   amount = 1 },
-                            { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
-                            { type = 'item', name = 'bulk-inserter',                   amount = 2 },
-                        },
-                    }
+                    return select_data(
+                        {
+                            space_exploration = {
+                                { type = 'item', name = dash_prefix .. 'transport-belt', amount = 1 },
+                                { type = 'item', name = dash_prefix .. 'underground-belt', amount = 1 },
+                                { type = 'item', name = 'bulk-inserter', amount = 2 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
-                    return select_data {
-                        space_exploration = { 'se-space-belt', },
-                    }
+                    return select_data(
+                        {
+                            space_exploration = { 'se-space-belt' },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 prototype_processor = allow_in_space,
                 speed_config = SPEED_SETTINGS.speed_45,
@@ -864,36 +964,38 @@ local loaders = {
                 subgroup = 'belt',
                 stack_size = 50,
                 tint = { r = 25 / 255, g = 25 / 255, b = 25 / 255, a = 200 / 255 },
+                ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt' .. color].speed,
                 stack = STACKING_ENABLED,
                 upgrade_from = const:name_from_prefix(previous),
                 corpse_gfx = 'express',
 
                 ingredients = function()
-                    return select_data {
-                        space_exploration = {
-                            { type = 'item', name = const:name_from_prefix(previous),           amount = 2 },
-                            { type = 'item', name = dash_prefix .. 'underground-belt' .. color, amount = 1 },
-                            { type = 'item', name = 'se-nanomaterial',                          amount = 2 },
-                        },
-                    }
+                    return select_data(
+                        {
+                            space_exploration = {
+                                { type = 'item', name = const:name_from_prefix(previous), amount = 2 },
+                                { type = 'item', name = dash_prefix .. 'underground-belt' .. color, amount = 1 },
+                                { type = 'item', name = 'se-nanomaterial', amount = 2 },
+                            },
+                        } --[[@as table<string, data.IngredientPrototype[]> ]]
+                    )
                 end,
                 prerequisites = function()
-                    return select_data {
-                        space_exploration = { 'se-deep-space-transport-belt', const:name_from_prefix(previous) },
-                    }
+                    return select_data(
+                        {
+                            space_exploration = { 'se-deep-space-transport-belt', const:name_from_prefix(previous) },
+                        } --[[@as table<string, data.TechnologyID[]> ]]
+                    )
                 end,
                 belt_color_selector = function(loader)
-                    loader.belt_animation_set = util.copy(
-                        assert(
-                            data.raw['underground-belt'][dash_prefix .. 'underground-belt' .. color].belt_animation_set
-                        )
-                    )
+                    ---@diagnostic disable-next-line: need-check-nil
+                    loader.belt_animation_set = util.copy(assert(data.raw['underground-belt'][dash_prefix .. 'underground-belt' .. color].belt_animation_set))
                 end,
                 prototype_processor = allow_in_space,
                 speed_config = SPEED_SETTINGS.speed_90,
             }
-        end
+        end,
     },
 }
 
@@ -904,7 +1006,7 @@ local loaders = {
 local templates = {
     game_mode = game_mode,
     prototype_processors = prototype_processors,
-    loaders = loaders
+    loaders = loaders,
 }
 
 return templates

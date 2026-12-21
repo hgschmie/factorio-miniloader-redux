@@ -18,26 +18,26 @@
 ---@field condition (fun():boolean)?
 ---@field data fun(dash_prefix:string):miniloader.LoaderTemplate
 
----@alias miniloader.PrototypeProcessor fun(prototype: EntityWithOwnerPrototype)
+---@alias miniloader.PrototypeProcessor fun(prototype: data.EntityWithOwnerPrototype)
 
 ---@class miniloader.LoaderTemplate
----@field prefix string Prefix for the loader. Set by code from the template key
----@field name string Internal name for the loader. Set by code from the template key
+---@field prefix string? Prefix for the loader. Set by code from the template key
+---@field name string? Internal name for the loader. Set by code from the template key
 ---@field order string
 ---@field subgroup string
----@field speed integer
----@field tint Color
+---@field speed number
+---@field tint data.Color
 ---@field stack_size number
----@field speed_config miniloader.SpeedConfig
----@field localised_name string? Localised name for the loader. defaults to entity-name.<name>
----@field internal_localised_name string? Localised name for the internal entities. defaults to entity-name.<name>-i
----@field internal_localised_description string? Localised description for the internal entities. defaults to entity-description.<name>-i
+---@field speed_config miniloader.SpeedConfig?
+---@field localised_name data.LocalisedString? Localised name for the loader. defaults to entity-name.<name>
+---@field internal_localised_name data.LocalisedString? Localised name for the internal entities. defaults to entity-name.<name>-i
+---@field internal_localised_description data.LocalisedString? Localised description for the internal entities. defaults to entity-description.<name>-i
 ---@field upgrade_from string? Tier name from which this loader is an upgrade.
----@field ingredients fun():IngredientPrototype[] Ingredients to make the loader
----@field prerequisites fun():TechnologyID[]? Technology prerequisites to make the miniloader
+---@field ingredients fun():data.IngredientPrototype[] Ingredients to make the loader
+---@field prerequisites fun():TechnologyID[] Technology prerequisites to make the miniloader
 ---@field research_trigger TechnologyTrigger? A technology trigger that will enable the technology.
 ---@field unit TechnologyUnit? The unit of research required. If both unit and research_trigger are undefined, the values from the first ingredient are copied.
----@field energy_source (fun():BaseEnergySource, number, number)?
+---@field energy_source (fun():data.BaseEnergySource, number, number)?
 ---@field explosion_gfx string? Optional, if missing use the prefix. Selects explosion graphics.
 ---@field corpse_gfx string? Optional, if missing use the prefix. Selects remnants graphics.
 ---@field belt_gfx string? Optional, if missing use the loader tier. Selects belt animation set.
@@ -46,7 +46,7 @@
 ---@field nerf_mode boolean? Turn off all the nice features and make the loader really dumb.
 ---@field belt_color_selector fun(loader: LoaderPrototype, name: string)?
 ---@field prototype_processor miniloader.PrototypeProcessor?
----@field global_prototype_processors miniloader.PrototypeProcessor[]
+---@field global_prototype_processors miniloader.PrototypeProcessor[]?
 
 ---@class miniloader.ModData
 ---@field speed_config miniloader.SpeedConfig
@@ -97,3 +97,19 @@
 ---@field inserters LuaEntity[]       All inserters in this miniloader.
 ---@field config miniloader.Config    Config settings. This is what gets blueprinted / configured etc.
 ---@field state miniloader.State      Runtime state. Updated as the Miniloader works.
+
+----------------------------------------------------------------------------------------------------
+--- Remote API
+----------------------------------------------------------------------------------------------------
+
+---@class (partial) LuaRemote.InterfaceMap
+---@field PickerDollies epd.RemoteInterface
+
+---@class epd.RemoteInterface
+---@field dolly_moved_entity_id fun(): defines.events
+---@field add_oblong_name       fun(name: string, distance: number?): boolean
+---@field remove_oblong_name    fun(name: string): boolean
+---@field get_oblong_names      fun(): table<string, number>
+---@field add_blacklist_name    fun(name: string): boolean
+---@field remove_blacklist_name fun(name: string): boolean
+---@field get_blacklist_names   fun(): table<string, boolean>

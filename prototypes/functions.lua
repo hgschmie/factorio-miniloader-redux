@@ -14,17 +14,12 @@ local const = require('lib.constants')
 
 local FORMAT_STRING = '%.2fk%s'
 
----@diagnostic disable-next-line: undefined-global
-local inserter_connector_definitions = circuit_connector_definitions.create_vector(
----@diagnostic disable-next-line: undefined-global
-    universal_connector_template,
-    {
-        { variation = 0, main_offset = util.by_pixel(5, -3),  shadow_offset = util.by_pixel(9, 1),  show_shadow = false, }, -- North
-        { variation = 6, main_offset = util.by_pixel(0, -2),  shadow_offset = util.by_pixel(4, 3),  show_shadow = false, }, -- West
-        { variation = 4, main_offset = util.by_pixel(-4, -5), shadow_offset = util.by_pixel(0, -1), show_shadow = false, }, -- South
-        { variation = 2, main_offset = util.by_pixel(1, -10), shadow_offset = util.by_pixel(5, -6), show_shadow = false, }, -- East
-    }
-)
+local inserter_connector_definitions = circuit_connector_definitions.create_vector(universal_connector_template, {
+    { variation = 0, main_offset = util.by_pixel(5, -3), shadow_offset = util.by_pixel(9, 1), show_shadow = false },   -- North
+    { variation = 6, main_offset = util.by_pixel(0, -2), shadow_offset = util.by_pixel(4, 3), show_shadow = false },   -- West
+    { variation = 4, main_offset = util.by_pixel(-4, -5), shadow_offset = util.by_pixel(0, -1), show_shadow = false }, -- South
+    { variation = 2, main_offset = util.by_pixel(1, -10), shadow_offset = util.by_pixel(5, -6), show_shadow = false }, -- East
+})
 
 --- Either returns '' or '<name>-'
 local function compute_dash_prefix(name)
@@ -32,10 +27,11 @@ local function compute_dash_prefix(name)
     return name .. '-'
 end
 
----@param tint Color
----@param variant string
+---@param tint data.Color
+---@param variant string?
 ---@param mask_variant string?
 local function icon_gfx(tint, variant, mask_variant)
+    assert(variant)
     if not mask_variant then mask_variant = '' end
 
     local name = compute_dash_prefix(variant)
@@ -54,7 +50,12 @@ local function icon_gfx(tint, variant, mask_variant)
     }
 end
 
+---@param tint data.Color
+---@param variant string?
+---@param offset integer?
+---@return data.SpriteNWaySheet[]
 local function entity_sheets_gfx(tint, variant, offset)
+    assert(variant)
     local name = compute_dash_prefix(variant)
 
     return {
@@ -86,7 +87,7 @@ local function entity_sheets_gfx(tint, variant, offset)
             scale = 0.5,
             width = 192,
             y = offset or 0,
-        }
+        },
     }
 end
 
@@ -130,7 +131,7 @@ local function create_item(params)
     data:extend { item }
 end
 
----@param loader LoaderPrototype
+---@param loader data.LoaderPrototype
 ---@param name string
 local function default_belt_color_selector(loader, name)
     if not (name and name:len() > 0) then return end
@@ -140,9 +141,9 @@ local function default_belt_color_selector(loader, name)
 end
 
 ---@param params miniloader.LoaderTemplate
----@param prototype EntityWithOwnerPrototype
+---@param prototype data.EntityWithOwnerPrototype
 local function apply_prototype_processors(params, prototype)
-    for _, processor in pairs(params.global_prototype_processors) do
+    for _, processor in pairs(assert(params.global_prototype_processors)) do
         processor(prototype)
     end
 
@@ -151,21 +152,24 @@ end
 
 ---@param params miniloader.LoaderTemplate
 local function create_entity(params)
-    local entity_name = params.name
+    local entity_name = assert(params.name)
+    local entity_prefix = assert(params.prefix)
+    local speed_config = assert(params.speed_config)
+
     local loader_name = const.loader_name(entity_name)
     local inserter_name = const.inserter_name(entity_name)
-    local corpse_gfx = params.corpse_gfx or params.prefix
+    local corpse_gfx = params.corpse_gfx or entity_prefix
     local explosion_gfx = params.explosion_gfx or corpse_gfx
-    local belt_gfx = params.belt_gfx or params.prefix
+    local belt_gfx = params.belt_gfx or entity_prefix
     local belt_color_selector = params.belt_color_selector or default_belt_color_selector
 
-    local speed_config = params.speed_config
     -- can not go faster than 0.5 (max half a rotation per tick - see https://wiki.factorio.com/inserters#Rotation_Speed)
     assert(speed_config.rotation_speed <= 0.5, ('Rotation speed: %.2f'):format(speed_config.rotation_speed))
 
     local can_stack = params.stack and speed_config.stack_size_bonus == 0
 
-    local description = { '',
+    local description = {
+        '',
         { 'entity-description.' .. entity_name },
         '\n',
         '[font=default-semibold][color=255,230,192]',
@@ -174,12 +178,13 @@ local function create_entity(params)
         tostring(speed_config.items_per_second),
         ' ',
         { 'description.belt-items' },
-        { 'per-second-suffix' }
+        { 'per-second-suffix' },
     }
 
-    local void_energy = { type = 'void', }
+    ---@type data.VoidEnergySource
+    local void_energy = { type = 'void' }
 
-    ---@type ElectricEnergySource|VoidEnergySource|BurnerEnergySource
+    ---@type data.ElectricEnergySource|data.VoidEnergySource|data.BurnerEnergySource
     local primary_energy = {
         type = 'electric',
         usage_priority = 'secondary-input',
@@ -216,41 +221,42 @@ local function create_entity(params)
     -- - it can be rotated
     -- - it has four different pictures
 
+    ---@type data.InserterPrototype
     local inserter = {
         -- Prototype Base
-        type                                  = 'inserter',
-        name                                  = entity_name,
-        order                                 = params.order,
-        localised_name                        = params.localised_name,
-        localised_description                 = description,
-        subgroup                              = params.subgroup,
-        hidden                                = false,
-        hidden_in_factoriopedia               = false,
+        type                    = 'inserter',
+        name                    = entity_name,
+        order                   = params.order,
+        localised_name          = params.localised_name,
+        localised_description   = description,
+        subgroup                = params.subgroup,
+        hidden                  = false,
+        hidden_in_factoriopedia = false,
 
         -- InserterPrototype
-        extension_speed                       = speed_config.rotation_speed * 5,
-        rotation_speed                        = speed_config.rotation_speed,
-        insert_position                       = { 0, 0 },
-        pickup_position                       = { 0, 0 },
+        extension_speed = speed_config.rotation_speed * 5,
+        rotation_speed  = speed_config.rotation_speed,
+        insert_position = { 0, 0 },
+        pickup_position = { 0, 0 },
 
-        platform_picture                      = {
+        platform_picture = {
             sheets = entity_sheets_gfx(params.tint, params.entity_gfx),
         },
 
-        hand_base_picture                     = util.empty_sprite(),
-        hand_open_picture                     = util.empty_sprite(),
-        hand_closed_picture                   = util.empty_sprite(),
-        hand_base_shadow                      = util.empty_sprite(),
-        hand_open_shadow                      = util.empty_sprite(),
-        hand_closed_shadow                    = util.empty_sprite(),
-        energy_source                         = primary_energy,
-        energy_per_movement                   = '0.0001J',
-        energy_per_rotation                   = per_rotation,
-        uses_inserter_stack_size_bonus        = false, -- otherwise does not match belt speed
-        allow_custom_vectors                  = true,
-        draw_held_item                        = false,
-        use_easter_egg                        = false,
-        filter_count                          = params.nerf_mode and 0 or 5,
+        hand_base_picture              = util.empty_sprite(),
+        hand_open_picture              = util.empty_sprite(),
+        hand_closed_picture            = util.empty_sprite(),
+        hand_base_shadow               = util.empty_sprite(),
+        hand_open_shadow               = util.empty_sprite(),
+        hand_closed_shadow             = util.empty_sprite(),
+        energy_source                  = primary_energy,
+        energy_per_movement            = '0.0001J',
+        energy_per_rotation            = per_rotation,
+        uses_inserter_stack_size_bonus = false, -- otherwise does not match belt speed
+        allow_custom_vectors           = true,
+        draw_held_item                 = false,
+        use_easter_egg                 = false,
+        filter_count                   = params.nerf_mode and 0 or 5,
 
         -- handle stacking, settings match the stack inserter prototype
         bulk                                  = can_stack or false,
@@ -261,53 +267,57 @@ local function create_entity(params)
         enter_drop_mode_if_held_stack_spoiled = can_stack or false,
 
         ---@diagnostic disable-next-line: undefined-global
-        circuit_wire_max_distance             = (not params.nerf_mode) and default_circuit_wire_max_distance or 0,
-        draw_inserter_arrow                   = false,
-        chases_belt_items                     = false,
-        circuit_connector                     = (not params.nerf_mode) and inserter_connector_definitions or nil,
+        circuit_wire_max_distance = (not params.nerf_mode) and default_circuit_wire_max_distance or 0,
+        draw_inserter_arrow       = false,
+        chases_belt_items         = false,
+        circuit_connector         = (not params.nerf_mode) and inserter_connector_definitions or nil,
 
         -- EntityWitHealthPrototype
-        max_health                            = 170,
-        damaged_trigger_effect                = {
+        max_health             = 170,
+        damaged_trigger_effect = {
             type = 'create-entity',
             entity_name = 'spark-explosion',
             offset_deviation = { { -0.5, -0.5 }, { 0.5, 0.5 } },
             offsets = { { 0, 1 } },
-            damage_type_filters = 'fire'
+            damage_type_filters = 'fire',
         },
-        dying_explosion                       = compute_dash_prefix(explosion_gfx) .. 'underground-belt-explosion',
-        resistances                           = {
+        dying_explosion        = compute_dash_prefix(explosion_gfx) .. 'underground-belt-explosion',
+        resistances            = {
             {
                 type = 'fire',
-                percent = 60
+                percent = 60,
             },
             {
                 type = 'impact',
-                percent = 30
-            }
+                percent = 30,
+            },
         },
-        corpse                                = compute_dash_prefix(corpse_gfx) .. 'underground-belt-remnants',
+        corpse                 = compute_dash_prefix(corpse_gfx) .. 'underground-belt-remnants',
 
         -- EntityPrototype
-        icons                                 = icon_gfx(params.tint, params.entity_gfx),
+        icons = icon_gfx(params.tint, params.entity_gfx),
 
-        collision_box                         = { { -0.4, -0.4 }, { 0.4, 0.4 } },
-        collision_mask                        = collision_mask_util.get_default_mask('inserter'),
-        selection_box                         = { { -0.5, -0.5 }, { 0.5, 0.5 } },
-        flags                                 = { 'placeable-neutral', 'placeable-player', 'player-creation' },
-        minable                               = { mining_time = 0.1, result = entity_name },
-        selection_priority                    = 50,
-        impact_category                       = 'metal',
-        open_sound                            = { filename = '__base__/sound/open-close/inserter-open.ogg', volume = 0.6 },
-        close_sound                           = { filename = '__base__/sound/open-close/inserter-close.ogg', volume = 0.5 },
-        working_sound                         = {
+        collision_box           = { { -0.4, -0.4 }, { 0.4, 0.4 } },
+        collision_mask          = collision_mask_util.get_default_mask('inserter'),
+        selection_box           = { { -0.5, -0.5 }, { 0.5, 0.5 } },
+        flags                   = { 'placeable-neutral', 'placeable-player', 'player-creation' },
+        minable                 = { mining_time = 0.1, result = entity_name },
+        selection_priority      = 50,
+        impact_category         = 'metal',
+        open_sound              = { filename = '__base__/sound/open-close/inserter-open.ogg', volume = 0.6 },
+        close_sound             = { filename = '__base__/sound/open-close/inserter-close.ogg', volume = 0.5 },
+        working_sound           = {
             match_progress_to_activity = true,
-            ---@diagnostic disable-next-line: undefined-global
-            sound = sound_variations('__base__/sound/inserter-basic', 5, 0.5, { volume_multiplier('main-menu', 2), volume_multiplier('tips-and-tricks', 1.8) }),
-            audible_distance_modifier = 0.3
+            sound = {
+                variations = sound_variations('__base__/sound/inserter-basic', 5, 0.5, {
+                    volume_multiplier('main-menu', 2),
+                    volume_multiplier('tips-and-tricks', 1.8),
+                }),
+                audible_distance_modifier = 0.3,
+            },
         },
-        fast_replaceable_group                = 'mini-loader',
-        icon_draw_specification               = {
+        fast_replaceable_group  = 'mini-loader',
+        icon_draw_specification = {
             scale = 0.5,
             scale_for_many = 0.75,
         },
@@ -315,6 +325,7 @@ local function create_entity(params)
 
     apply_prototype_processors(params, inserter)
 
+    ---@type data.InserterPrototype
     local hidden_inserter = meld(util.copy(inserter), {
         name = inserter_name,
         icons = meld.overwrite(icon_gfx(params.tint, 'internal', 'internal')),
@@ -347,25 +358,27 @@ local function create_entity(params)
         fast_replaceable_group = meld.delete(),
     })
 
+    ---@cast hidden_inserter.flags -?
     hidden_inserter.flags[#hidden_inserter.flags + 1] = 'placeable-off-grid'
 
     apply_prototype_processors(params, hidden_inserter)
 
+    ---@type data.LoaderPrototype
     local loader = {
         -- Prototype Base
-        name                         = loader_name,
-        localised_name               = params.localised_name,
-        localised_description        = description,
-        type                         = 'loader-1x1',
-        order                        = params.order,
-        subgroup                     = params.subgroup,
-        hidden                       = true,
-        hidden_in_factoriopedia      = true,
+        name                    = loader_name,
+        localised_name          = params.localised_name,
+        localised_description   = description,
+        type                    = 'loader-1x1',
+        order                   = params.order,
+        subgroup                = params.subgroup,
+        hidden                  = true,
+        hidden_in_factoriopedia = true,
 
         -- LoaderPrototype
-        structure                    = {
+        structure                   = {
             direction_in = {
-                sheets = entity_sheets_gfx(params.tint, params.entity_gfx)
+                sheets = entity_sheets_gfx(params.tint, params.entity_gfx),
             },
             direction_out = {
                 sheets = entity_sheets_gfx(params.tint, params.entity_gfx, 192),
@@ -377,7 +390,7 @@ local function create_entity(params)
                     width = 192,
                     height = 192,
                     scale = 0.5,
-                }
+                },
             },
             front_patch = {
                 sheet = {
@@ -386,41 +399,42 @@ local function create_entity(params)
                     width = 192,
                     height = 192,
                     scale = 0.5,
-                }
-            }
+                },
+            },
         },
-        filter_count                 = params.nerf_mode and 0 or 5,
-        structure_render_layer       = 'object',
-        container_distance           = 0,
-        allow_rail_interaction       = false,
-        allow_container_interaction  = false,
-        per_lane_filters             = false,
-        energy_source                = drain_primary_energy,
-        energy_per_item              = per_item,
+        filter_count                = params.nerf_mode and 0 or 5,
+        structure_render_layer      = 'object',
+        container_distance          = 0,
+        allow_rail_interaction      = false,
+        allow_container_interaction = false,
+        per_lane_filters            = false,
+        energy_source               = drain_primary_energy,
+        energy_per_item             = per_item,
 
-        max_belt_stack_size          = can_stack and 4 or 1,
-        adjustable_belt_stack_size   = can_stack or false,
-        wait_for_full_stack          = false,
-        loader_respect_insert_limits = true,
+        max_belt_stack_size        = can_stack and 4 or 1,
+        adjustable_belt_stack_size = can_stack or false,
+        wait_for_full_stack        = false,
+        respect_insert_limits      = true,
 
         ---@diagnostic disable-next-line: undefined-global
-        circuit_wire_max_distance    = default_circuit_wire_max_distance,
+        circuit_wire_max_distance = default_circuit_wire_max_distance,
 
         -- EntityWitHealthPrototype
-        max_health                   = 10,
+        max_health = 10,
 
         -- TransportBeltConnectablePrototype
-        belt_animation_set           = util.copy(data.raw['underground-belt']['underground-belt'].belt_animation_set),
-        animation_speed_coefficient  = 32,
-        speed                        = params.speed,
+    ---@diagnostic disable-next-line: need-check-nil
+        belt_animation_set          = util.copy(data.raw['underground-belt']['underground-belt'].belt_animation_set),
+        animation_speed_coefficient = 32,
+        speed                       = params.speed,
 
         -- EntityPrototype
-        icons                        = icon_gfx(params.tint, 'internal', 'internal'),
+        icons = icon_gfx(params.tint, 'internal', 'internal'),
 
-        collision_box                = { { -0.4, -0.4 }, { 0.4, 0.4 } },
-        collision_mask               = { layers = { transport_belt = true, } },
-        selection_box                = { { -0.5, -0.5 }, { 0.5, 0.5 } },
-        flags                        = {
+        collision_box      = { { -0.4, -0.4 }, { 0.4, 0.4 } },
+        collision_mask     = { layers = { transport_belt = true } },
+        selection_box      = { { -0.5, -0.5 }, { 0.5, 0.5 } },
+        flags              = {
             'placeable-neutral',
             'placeable-player',
             'not-on-map',
@@ -432,10 +446,10 @@ local function create_entity(params)
             'not-in-kill-statistics',
             'not-in-made-in',
         },
-        minable                      = nil,
-        selection_priority           = 0,
-        allow_copy_paste             = false,
-        selectable_in_game           = false,
+        minable            = nil,
+        selection_priority = 0,
+        allow_copy_paste   = false,
+        selectable_in_game = false,
     }
 
     -- hack to get the belt color right
@@ -496,8 +510,8 @@ local function create_recipe(params)
             {
                 type = 'unlock-recipe',
                 recipe = params.name,
-            }
-        }
+            },
+        },
     }
 
     -- apply tint to copied icon
@@ -505,7 +519,7 @@ local function create_recipe(params)
 
     if not (technology.unit or technology.research_trigger) then
         assert(technology.prerequisites[1])
-        local main_prereq = data.raw['technology'][technology.prerequisites[1]]
+        local main_prereq = assert(data.raw['technology'][technology.prerequisites[1]])
 
         if main_prereq.unit then
             technology.unit = util.copy(main_prereq.unit)

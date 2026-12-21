@@ -66,7 +66,7 @@ if Framework.settings:startup_setting(const.settings_names.migrate_loaders) then
             create_legacy_miniloader_entity(ml_name)
         end
         -- patch up all entities to support filters.
-        data.raw['inserter'][ml_name].filter_count = 5
+        assert(data.raw['inserter'][ml_name]).filter_count = 5
 
         if not (prefix:match('chute') or prefix:match('filter')) then
             local technology_name = prefix .. 'miniloader'

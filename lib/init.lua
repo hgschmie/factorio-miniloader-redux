@@ -9,10 +9,12 @@ local this = require('lib.this')
 local framework = require('framework.init')
 framework:init(this.framework_init)
 
+---@diagnostic disable-next-line: unnecessary-if
 if this.settings then
     framework.settings:add_defaults(this.settings)
 end
 
+---@cast script +?
 if script then
     this.boot()
 end

@@ -128,7 +128,6 @@ Constants.backward_snapping_type_names = {
 ---@type string[]
 Constants.snapping_type_names = table.array_combine(Constants.forward_snapping_type_names, Constants.backward_snapping_type_names)
 
----@type table<string, true>
 Constants.forward_snapping_types = table.array_to_dictionary(Constants.forward_snapping_type_names, true)
 
 ---@enum miniloader.LoaderDirection
@@ -154,7 +153,10 @@ Constants.settings_keys = {
     'fix_blueprint_mods',
 }
 
+---@type table<string, string>
 Constants.settings_names = {}
+
+---@type table<string, string>
 Constants.settings = {}
 
 for _, key in pairs(Constants.settings_keys) do
@@ -192,6 +194,7 @@ end
 -- supported entities
 --------------------------------------------------------------------------------
 
+---@cast script +?
 if script then
     for prototype_name, prototype in pairs(prototypes.entity) do
         ---@diagnostic disable-next-line: undefined-field
@@ -199,8 +202,8 @@ if script then
             Constants.supported_types[prototype_name] = true
             Constants.supported_type_names[#Constants.supported_type_names + 1] = prototype_name
 
-            ---@type miniloader.ModData
-            local inserter_data = assert(prototypes.mod_data[Constants.name].data[prototype_name])
+            local inserter_data = assert(prototypes.mod_data[Constants.name]).data[prototype_name]
+            ---@cast inserter_data miniloader.ModData
 
             if inserter_data.nerf_mode then
                 local loader_name = Constants.loader_name(prototype_name)
