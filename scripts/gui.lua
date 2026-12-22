@@ -61,7 +61,7 @@ local function spoilage_gui(gui)
                 type = 'radiobutton',
                 caption = { 'gui-inserter.spoiled-first' },
                 name = 'spoiled_first',
-                elem_tags = { mode = 'spoiled_first', },
+                elem_tags = { mode = 'spoiled-first', },
                 handler = { [defines.events.on_gui_checked_state_changed] = gui_events.onSpoilPriority },
                 state = false,
                 enabled = false,
@@ -70,7 +70,7 @@ local function spoilage_gui(gui)
                 type = 'radiobutton',
                 caption = { 'gui-inserter.fresh-first' },
                 name = 'fresh_first',
-                elem_tags = { mode = 'fresh_first', },
+                elem_tags = { mode = 'fresh-first', },
                 handler = { [defines.events.on_gui_checked_state_changed] = gui_events.onSpoilPriority },
                 state = false,
                 enabled = false,
@@ -279,8 +279,8 @@ local function update_spoilage(gui, ml_entity)
         spoilage_priority.state = (inserter_spoil_priority ~= 'none')
         spoiled_first.enabled = spoilage_priority.state
         fresh_first.enabled = spoilage_priority.state
-        spoiled_first.state = (inserter_spoil_priority == 'spoiled_first')
-        fresh_first.state = (inserter_spoil_priority == 'fresh_first')
+        spoiled_first.state = (inserter_spoil_priority == 'spoiled-first')
+        fresh_first.state = (inserter_spoil_priority == 'fresh-first')
     else
         spoilage_priority.enabled = false
         spoilage_priority.state = false
@@ -367,7 +367,7 @@ function Gui.openGui(entity, player_index)
     ---@field spoil_priority SpoilPriority
     local gui_state = {
         last_config = nil, -- first gui tick updates the UI
-        spoil_priority = 'spoiled_first',
+        spoil_priority = 'spoiled-first',
     }
 
     Framework.gui_manager:createGui {

@@ -1,11 +1,11 @@
 ---------------------------------------------------------------------------------------------------
 Version: 2.2.5
 Date: ????
-  Changes:
+  Bugfixes:
+    - Fix crash with spoilage priority. Reported by @SquareComp on github (#51)
 ---------------------------------------------------------------------------------------------------
 Version: 2.2.4
 Date: 2026-10-21
-  Changes:
   Bugfixes:
     - make sure that console commands work on headless servers
     - Fix control-miniloader-inserters failing on Factorio 2.1 because LuaEntity.active is read-only.

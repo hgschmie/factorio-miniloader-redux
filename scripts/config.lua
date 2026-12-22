@@ -52,10 +52,10 @@ local CONFIG_KEYS = {
 
 --- see https://forums.factorio.com/viewtopic.php?t=133512
 local FIX_SPOIL_PRIO = {
-    ['fresh-first'] = 'fresh_first',
-    ['spoiled-first'] = 'spoiled_first',
-    fresh_first = 'fresh_first',
-    spoiled_first = 'spoiled_first',
+    ['fresh-first'] = 'fresh-first',
+    ['spoiled-first'] = 'spoiled-first',
+    fresh_first = 'fresh-first',
+    spoiled_first = 'spoiled-first',
     none = 'none',
 }
 
@@ -495,6 +495,13 @@ function Config:readConfigFromTag(tag_value)
             Framework.logger.log(1, 'readConfigFromTag', 'Dropping unknown pre-1.0 inserter_config keys: %s',
                 function() return serpent.line(ml_config.inserter_config) end)
         end
+
+        if This.MiniLoader.spoiling then
+            ml_config.spoil_priority = ml_config.nerf_mode and 'none' or FIX_SPOIL_PRIO[ml_config.inserter_config.inserter_spoil_priority]
+        else
+            ml_config.spoil_priority = nil
+        end
+
         ml_config.inserter_config = nil
     end
 
@@ -518,9 +525,16 @@ function Config:readConfigFromTag(tag_value)
     ml_config.circuit_condition.fulfilled = nil
     ml_config.logistic_condition.fulfilled = nil
 
-    -- finally fix the filters
-    if ml_config.nerf_mode then ml_config.filters = {} end
+    -- apply nerf mode
+    if ml_config.nerf_mode then
+        ml_config.filters = {}
+        ml_config.spoil_priority = This.MiniLoader.spoiling and 'none' or nil
+    elseif This.MiniLoader.spoiling then
+        -- ensure that flat spoiling keys are properly translated
+        ml_config.spoil_priority = FIX_SPOIL_PRIO[ml_config.spoil_priority]
+    end
 
+    -- and finally fix the filters
     self:sanitizeConfiguration(ml_config)
 
     return ml_config
