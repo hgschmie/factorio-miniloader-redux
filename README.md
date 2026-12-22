@@ -52,11 +52,11 @@ Miniloader supports some other mods:
 - [Matt's Logistics](https://mods.factorio.com/mod/matts-logistics)
 - [Krastorio 2](https://mods.factorio.com/mod/Krastorio2)
 - [Bob's Logistics](https://mods.factorio.com/mod/boblogistics)
-- [Advanced Furnaces 2 SpaceAgeFix](https://mods.factorio.com/mod/Load-Furn-2-SpaceAgeFix)
+- [Advanced Furnaces 2: Improved](https://mods.factorio.com/mod/advanced-furnaces-2-updated)
 - [Space Exploration](https://mods.factorio.com/mod/space-exploration)
 - [TurboBelt](https://mods.factorio.com/mod/TurboBelt)
 
-These miniloaders are activated if the corresponding module is detected.
+Miniloader automatically enables additional tiers when it detects a supported mod. For the PRO-1 and PRO-2 miniloaders, leave the Advanced Furnaces 2 startup setting **Enable bundled conveyors and loaders** on (the default).
 
 Getting the speeds for additional tiers beyond the basic levels (base games and Space Age DLC) is tricky and the game mechanics are stretched when going faster than ~ 120 items/sec. Supporting faster loaders is at best unreliable and might be outright wrong. YMMV.
 
@@ -86,7 +86,7 @@ There is a startup setting that defines the default for new miniloaders and each
 
 #### I get an error about some "collision_mask" problems, how can I fix this?
 
-When using Miniloaders with some other mods (most prominent offender seems to be the [Advanced Furnaces 2 SpaceAgeFix](https://mods.factorio.com/mod/Load-Furn-2-SpaceAgeFix) mod), the game fails to load with an error message like this:
+If another mod adds loaders with incompatible collision masks, Factorio may fail to start with an error like this:
 
 ``` text
 Failed to load mods: entity prototype "... some miniloader entity ending in -l..." (loader-1x1) collision_mask(Modifications: Miniloader (Redux)) must collide with entity prototype "... some entity ... " (loader-1x1) collision_mask(...).
