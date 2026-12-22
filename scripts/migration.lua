@@ -16,7 +16,7 @@ if not Framework.settings:startup_setting(const.settings_names.migrate_loaders) 
 ---@class miniloader.Migration
 ---@field ml_entities LuaEntityPrototype[]
 ---@field migrations table<string, string>
----@field stats table<string, number>
+---@field stats table<string, integer>
 local Migration = {
     ml_entities = {},
     migrations = {},
@@ -199,13 +199,11 @@ end
 function BlueprintMigrator:processInventory(inventory)
     if not (inventory and inventory.valid) then return end
     for i = 1, #inventory, 1 do
-        if inventory[i] then
-            if inventory[i].is_blueprint then
-                self:executeMigration(inventory[i])
-            elseif inventory[i].is_blueprint_book then
-                local nested_inventory = inventory[i].get_inventory(defines.inventory.item_main)
-                self:processInventory(nested_inventory)
-            end
+        if inventory[i].is_blueprint then
+            self:executeMigration(inventory[i])
+        elseif inventory[i].is_blueprint_book then
+            local nested_inventory = inventory[i].get_inventory(defines.inventory.item_main)
+            self:processInventory(nested_inventory)
         end
     end
 end

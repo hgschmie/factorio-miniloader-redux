@@ -257,6 +257,7 @@ local function on_snappable_entity_created(event)
     This.Snapping:updateLoaders(entity, no_snapping)
 end
 
+---@param event EventData.on_player_rotated_entity
 local function on_snappable_entity_rotated(event)
     if not Framework.settings:runtime_setting(const.settings_names.loader_snapping) then return end
 

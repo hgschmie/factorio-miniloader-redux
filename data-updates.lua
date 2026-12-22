@@ -14,6 +14,7 @@ local const = require('lib.constants')
 local templates = require('prototypes.templates')
 local functions = require('prototypes.functions')
 
+---@type table<string, string>
 local upgrades = {}
 
 local mod_data = {

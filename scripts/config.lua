@@ -334,7 +334,7 @@ function Config:flushEntities(ml_entity)
     for idx = 1, ml_entity.loader.get_max_transport_line_index(), 1 do
         local transport_line = ml_entity.loader.get_transport_line(idx)
         for tl = 1, #transport_line, 1 do
-            if transport_line[tl] then inventory.insert(transport_line[tl]) end
+            inventory.insert(transport_line[tl])
         end
         transport_line.clear()
     end

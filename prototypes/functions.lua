@@ -15,6 +15,7 @@ local const = require('lib.constants')
 local FORMAT_STRING = '%.2fk%s'
 
 ---@diagnostic disable-next-line: call-non-callable
+---@type data.CircuitConnectorDefinition[]
 local inserter_connector_definitions = circuit_connector_definitions.create_vector(universal_connector_template, {
     { variation = 0, main_offset = util.by_pixel(5, -3), shadow_offset = util.by_pixel(9, 1), show_shadow = false },   -- North
     { variation = 6, main_offset = util.by_pixel(0, -2), shadow_offset = util.by_pixel(4, 3), show_shadow = false },   -- West
@@ -92,6 +93,9 @@ local function entity_sheets_gfx(tint, variant, offset)
     }
 end
 
+---@param tint data.Color
+---@param variant string?
+---@return data.IconData[]
 local function technology_gfx(tint, variant)
     local name = compute_dash_prefix(variant)
 
@@ -474,53 +478,57 @@ local function create_entity(params)
     data:extend { inserter, hidden_inserter, loader, turbo_loader, lane_filter_loader }
 end
 
+---@param params miniloader.LoaderTemplate
 local function create_recipe(params)
     local double_recipe = Framework.settings:startup_setting(const.settings_names.double_recipes)
 
     local ingredients = util.copy(params.ingredients())
+    local name = assert(params.name)
+
     if double_recipe then
         for _, ingredient in pairs(ingredients) do
             ingredient.amount = ingredient.amount * 2
         end
     end
 
+    ---@type data.RecipePrototype
     local recipe = {
         type           = 'recipe',
-        name           = params.name,
+        name           = name,
         localised_name = params.localised_name,
         ingredients    = ingredients,
         enabled        = false,
         results        = {
             {
                 type = 'item',
-                name = params.name,
+                name = name,
                 amount = double_recipe and 2 or 1,
             },
         },
     }
 
+    local prerequisites = params.prerequisites()
+
+    ---@type data.TechnologyPrototype
     local technology = {
         type                  = 'technology',
-        name                  = params.name,
+        name                  = name,
         order                 = params.order,
         icons                 = technology_gfx(params.tint, params.entity_gfx),
-        prerequisites         = params.prerequisites(),
+        prerequisites         = prerequisites,
         research_trigger      = params.research_trigger,
         visible_when_disabled = false,
         effects               = {
             {
                 type = 'unlock-recipe',
-                recipe = params.name,
+                recipe = name,
             },
         },
     }
 
-    -- apply tint to copied icon
-    technology.icons[2].tint = params.tint
-
     if not (technology.unit or technology.research_trigger) then
-        assert(technology.prerequisites[1])
-        local main_prereq = assert(data.raw['technology'][technology.prerequisites[1]])
+        assert(prerequisites[1])
+        local main_prereq = assert(data.raw['technology'][prerequisites[1]])
 
         if main_prereq.unit then
             technology.unit = util.copy(main_prereq.unit)

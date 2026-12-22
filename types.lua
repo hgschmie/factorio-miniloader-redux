@@ -34,9 +34,9 @@
 ---@field internal_localised_description data.LocalisedString? Localised description for the internal entities. defaults to entity-description.<name>-i
 ---@field upgrade_from string? Tier name from which this loader is an upgrade.
 ---@field ingredients fun():data.IngredientPrototype[] Ingredients to make the loader
----@field prerequisites fun():TechnologyID[] Technology prerequisites to make the miniloader
----@field research_trigger TechnologyTrigger? A technology trigger that will enable the technology.
----@field unit TechnologyUnit? The unit of research required. If both unit and research_trigger are undefined, the values from the first ingredient are copied.
+---@field prerequisites fun():data.TechnologyID[] Technology prerequisites to make the miniloader
+---@field research_trigger data.TechnologyTrigger? A technology trigger that will enable the technology.
+---@field unit data.TechnologyUnit? The unit of research required. If both unit and research_trigger are undefined, the values from the first ingredient are copied.
 ---@field energy_source (fun():data.BaseEnergySource, number, number)?
 ---@field explosion_gfx string? Optional, if missing use the prefix. Selects explosion graphics.
 ---@field corpse_gfx string? Optional, if missing use the prefix. Selects remnants graphics.

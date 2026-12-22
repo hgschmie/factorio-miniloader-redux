@@ -156,7 +156,7 @@ local function create_loader(main, config)
     local loader_wire_connectors = loader.get_wire_connectors(true)
 
     for wire_connector_id, wire_connector in pairs(loader_wire_connectors) do
-        wire_connector.connect_to(main_wire_connectors[wire_connector_id], false, defines.wire_origin.script)
+        wire_connector.connect_to(assert(main_wire_connectors[wire_connector_id]), false, defines.wire_origin.script)
     end
 
     return loader
@@ -171,6 +171,7 @@ function Controller:createInserters(main, speed_config, config)
     local inserter_count = speed_config.inserter_pairs * 2
     assert(inserter_count <= 8)
 
+    ---@type LuaEntity[]
     local inserters = { main }
 
     local main_wire_connectors = main.get_wire_connectors(true)
@@ -194,7 +195,7 @@ function Controller:createInserters(main, speed_config, config)
         local inserter_wire_connectors = inserter.get_wire_connectors(true)
 
         for wire_connector_id, wire_connector in pairs(inserter_wire_connectors) do
-            wire_connector.connect_to(main_wire_connectors[wire_connector_id], false, defines.wire_origin.script)
+            wire_connector.connect_to(assert(main_wire_connectors[wire_connector_id]), false, defines.wire_origin.script)
         end
 
         inserters[#inserters + 1] = inserter

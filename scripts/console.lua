@@ -30,20 +30,37 @@ local function check_valid(unit_number, ml_entity)
     return true
 end
 
+---@alias InspectMiniLoaderType ('miniloader'|'loader'|'inserter')
+
+---@class ml.InspectLoaderMap
+---@field miniloader LuaEntity[]
+---@field loader LuaEntity[]
+---@field inserter LuaEntity[]
+
+---@class ml.InspectLoaderCount
+---@field miniloader integer
+---@field loader integer
+---@field inserter integer
+---@field entity integer?
+
+
 ---@param data CustomCommandData
 local function inspect_miniloaders(data)
+    ---@type ml.InspectLoaderMap
     local all = {
         miniloader = {},
         loader = {},
         inserter = {},
     }
 
+    ---@type ml.InspectLoaderCount
     local invalid = {
         miniloader = 0,
         loader = 0,
         inserter = 0,
     }
 
+    ---@type ml.InspectLoaderCount
     local removed = {
         entity = 0,
         miniloader = 0,
@@ -52,7 +69,7 @@ local function inspect_miniloaders(data)
     }
 
     ---@param list LuaEntity[]
-    ---@param entity_type ("miniloader"|"loader"|"inserter")
+    ---@param entity_type InspectMiniLoaderType
     local function insert(list, entity_type)
         for _, entity in pairs(list) do
             if entity.valid then
@@ -84,7 +101,7 @@ local function inspect_miniloaders(data)
                 ml_entity.main.destroy()
             end
 
-            removed.entity = removed.entity + 1
+            removed.entity = (removed.entity or 0) + 1
         else
             -- miniloader is valid. Remove innards from the the set of found entities
             all.miniloader[ml_entity.main.unit_number] = nil
