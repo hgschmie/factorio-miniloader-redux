@@ -246,7 +246,7 @@ local loaders = {
                 order = 'd[a]-m',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('ffc340d9'), --[[@as data.Color]]
+                tint = util.color('ffc340d9') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt']['transport-belt'].speed,
                 stack = STACKING_ENABLED,
@@ -286,7 +286,7 @@ local loaders = {
                 order = 'd[a]-n',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('e31717d9'), --[[@as data.Color]]
+                tint = util.color('e31717d9') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
@@ -328,7 +328,7 @@ local loaders = {
                 order = 'd[a]-o',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('43c0fad9'), --[[@as data.Color]]
+                tint = util.color('43c0fad9') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
@@ -375,7 +375,7 @@ local loaders = {
                 order = 'd[a]-p',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = check_bob() and util.color('b700ff') or util.color('A8D550d9'), --[[@as data.Color]]
+                tint = util.color(check_bob() and 'b700ff' or 'A8D550d9') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
@@ -421,7 +421,7 @@ local loaders = {
                 order = 'd[a]-h',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('b7410e'), --[[@as data.Color]]
+                tint = util.color('b7410e') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt']['transport-belt'].speed / 4,
                 stack = false,
@@ -471,7 +471,7 @@ local loaders = {
                 order = 'd[b]-a',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('2ac217'), --[[@as data.Color]]
+                tint = util.color('2ac217') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
@@ -509,7 +509,7 @@ local loaders = {
                 order = 'd[b]-b',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('c34722'), --[[@as data.Color]]
+                tint = util.color('c34722') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
@@ -547,7 +547,7 @@ local loaders = {
                 order = 'd[b]-c',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('5a17c2'), --[[@as data.Color]]
+                tint = util.color('5a17c2') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
@@ -585,7 +585,7 @@ local loaders = {
                 order = 'd[b]-d',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('1146d4'), --[[@as data.Color]]
+                tint = util.color('1146d4') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
@@ -623,7 +623,7 @@ local loaders = {
                 order = 'd[b]-e',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('a6a6a6'), --[[@as data.Color]]
+                tint = util.color('a6a6a6') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
@@ -666,7 +666,7 @@ local loaders = {
                 order = 'd[c]-a',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('22ec17'), --[[@as data.Color]]
+                tint = util.color('22ec17') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
@@ -703,7 +703,7 @@ local loaders = {
                 order = 'd[c]-b',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('d201f7'), --[[@as data.Color]]
+                tint = util.color('d201f7') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
@@ -745,7 +745,7 @@ local loaders = {
                 order = 'd[a]-l',            -- slower than standard, faster than chute
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('c3c3c3'), --[[@as data.Color]]
+                tint = util.color('c3c3c3') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 upgrade_from = const:name_from_prefix(previous),
@@ -800,7 +800,7 @@ local loaders = {
                 order = 'd[a]-r',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('1aeb2e'), --[[@as data.Color]]
+                tint = util.color('1aeb2e') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 stack = STACKING_ENABLED,
@@ -839,7 +839,7 @@ local loaders = {
                 order = 'd[d]-a',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('eea500'), --[[@as data.Color]]
+                tint = util.color('eea500') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt']['transport-belt-pro'].speed,
                 stack = STACKING_ENABLED,
@@ -880,7 +880,7 @@ local loaders = {
                 order = 'd[d]-b',
                 subgroup = 'belt',
                 stack_size = 50,
-                tint = util.color('00fd53'), --[[@as data.Color]]
+                tint = util.color('00fd53') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt']['transport-belt-pro2'].speed,
                 stack = STACKING_ENABLED,

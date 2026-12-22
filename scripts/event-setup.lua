@@ -252,7 +252,7 @@ local function on_snappable_entity_created(event)
     if const.supported_types[entity.name] then return end
 
     -- if the entity is marked as non-snapping, don't update loaders
-    local no_snapping = event.tags and event.tags[const.no_snapping_tag_name] or false --[[@as boolean ]]
+    local no_snapping = event.tags and tostring(event.tags[const.no_snapping_tag_name]) == 'true' or false
 
     This.Snapping:updateLoaders(entity, no_snapping)
 end

@@ -80,8 +80,8 @@ function Config:createConfiguration(main, parent_config, player_index, nerf_mode
     self:configureFromInserter(main, config)
 
     -- always copy the direction keys
-    config.direction = parent_config and parent_config.direction or config.direction
-    config.loader_type = parent_config and parent_config.loader_type or config.loader_type
+    config.direction = parent_config and parent_config.direction or main.direction
+    config.loader_type = parent_config and parent_config.loader_type or const.loader_direction.output
 
     -- nerf mode is determined by the target inserter
     config.nerf_mode = nerf_mode
@@ -254,7 +254,7 @@ function Config:updateFiltersFromLoader(ml_config, loader)
         return
     end
 
-    ml_config.filter_mode = loader.loader_filter_mode and loader.loader_filter_mode or 'none'
+    ml_config.filter_mode = loader.loader_filter_mode or 'none'
 
     local filters = {}
     for i = 1, loader.filter_slot_count, 1 do
@@ -403,9 +403,6 @@ function Config:flushEntities(ml_entity)
     inventory.destroy()
 end
 
----@type table<PrototypeFilterMode, ("blacklist"|"whitelist")?>
-local loader_to_inserter_mode = { whitelist = 'whitelist', blacklist = 'blacklist' }
-
 ---@param ml_entity miniloader.Data
 local function update_filters(ml_entity)
     if ml_entity.config.filter_mode == ml_entity.state.filter_mode and table.compare(ml_entity.config.filters, ml_entity.state.filters) then return end
@@ -431,11 +428,11 @@ local function update_filters(ml_entity)
     -- inserters
 
     local use_filters = has_filters and (ml_entity.config.filter_mode ~= 'none') or false
-    local inserter_filter_mode = use_filters and ml_entity.config.filter_mode or 'whitelist'
+    local inserter_filter_mode = (use_filters and ml_entity.config.filter_mode == 'blacklist') and 'blacklist' or 'whitelist'
 
     for _, inserter in pairs(ml_entity.inserters) do
         inserter.use_filters = use_filters
-        inserter.inserter_filter_mode = loader_to_inserter_mode[inserter_filter_mode]
+        inserter.inserter_filter_mode = inserter_filter_mode
 
         for i = 1, inserter.filter_slot_count, 1 do
             local filter = ml_entity.config.filters[i]

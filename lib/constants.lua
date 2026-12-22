@@ -47,7 +47,7 @@ local Constants = {
 Constants.gfx_location = Constants.root .. '/graphics/'
 
 -- Path and name helpers
---------------------------------------------------------------------------------
+--- -----------------------------------------------------------------------------
 
 ---@param value string
 ---@return string result
@@ -81,7 +81,7 @@ end
 -- Base name
 Constants.miniloader_name = Constants:with_prefix(Constants.name)
 
-local loader_postfix = { '-l', '-turbo-l', '-turbo-lf-l', }
+local loader_postfix = { '-l', '-turbo-l', '-turbo-lf-l' }
 
 ---@param name string
 ---@param turbo boolean?
@@ -113,16 +113,35 @@ Constants.miniloader_types = table.array_to_dictionary(Constants.miniloader_type
 -- supported types for snapping. Entities that are in front of the loader are considered for changing input/output direction
 ---@type string[]
 Constants.forward_snapping_type_names = {
-    'lane-splitter', 'linked-belt', 'loader', 'loader-1x1', 'splitter', 'underground-belt', 'transport-belt'
+    'lane-splitter',
+    'linked-belt',
+    'loader',
+    'loader-1x1',
+    'splitter',
+    'underground-belt',
+    'transport-belt',
 }
 
 -- supported types for snapping. Entities that are in front of the loader will cause the loader to "flip around"
 ---@type string[]
 Constants.backward_snapping_type_names = {
     -- all the stuff that a loader can send things into
-    'agricultural-tower', 'ammo-turret', 'artillery-turret', 'assembling-machine', 'boiler', 'burner-generator',
-    'cargo-landing-pad', 'container', 'furnace', 'infinity-container', 'lab', 'linked-container', 'logistic-container',
-    'reactor', 'roboport', 'rocket-silo'
+    'agricultural-tower',
+    'ammo-turret',
+    'artillery-turret',
+    'assembling-machine',
+    'boiler',
+    'burner-generator',
+    'cargo-landing-pad',
+    'container',
+    'furnace',
+    'infinity-container',
+    'lab',
+    'linked-container',
+    'logistic-container',
+    'reactor',
+    'roboport',
+    'rocket-silo',
 }
 
 ---@type string[]
@@ -140,29 +159,34 @@ Constants.loader_direction = {
 -- settings
 --------------------------------------------------------------------------------
 
-Constants.settings_keys = {
-    'loader_snapping',
-    'default_mode',
-    'chute_loader',
-    'migrate_loaders',
-    'sanitize_loaders',
-    'no_power',
-    'double_recipes',
-    'check_speed_mode',
-    'spill_items',
-    'fix_blueprint_mods',
-}
+---@param prefix string?
+local function make_settings(prefix)
+    prefix = prefix or ''
 
----@type table<string, string>
-Constants.settings_names = {}
+    -- a struct with explicitly named fields.
+    local names = {
+        loader_snapping = '',
+        default_mode = '',
+        chute_loader = '',
+        migrate_loaders = '',
+        sanitize_loaders = '',
+        no_power = '',
+        double_recipes = '',
+        check_speed_mode = '',
+        spill_items = '',
+        fix_blueprint_mods = '',
+    }
 
----@type table<string, string>
-Constants.settings = {}
+    for key in pairs(names) do
+        names[key] = prefix .. key
+    end
 
-for _, key in pairs(Constants.settings_keys) do
-    Constants.settings_names[key] = key
-    Constants.settings[key] = Constants:with_prefix(key)
+    return names
 end
+
+Constants.settings_names = make_settings()
+
+Constants.settings = make_settings(Constants.prefix)
 
 Constants.debug_lifetime = 10 -- how long debug info is shown
 

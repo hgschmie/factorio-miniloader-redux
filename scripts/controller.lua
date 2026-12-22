@@ -102,16 +102,13 @@ end
 ---@param entity_id uint64? main unit number (== entity id)
 ---@return miniloader.Data? entity
 function Controller:getEntity(entity_id)
-    assert(entity_id)
     return storage.ml_data.by_main[entity_id]
 end
 
 --- Sets or clears a miniloader entity.
----@param entity_id uint64? The unit_number of the primary
+---@param entity_id uint64 The unit_number of the primary
 ---@param ml_entity miniloader.Data?
 function Controller:setEntity(entity_id, ml_entity)
-    assert(entity_id)
-
     assert((ml_entity ~= nil and storage.ml_data.by_main[entity_id] == nil) or (ml_entity == nil and storage.ml_data.by_main[entity_id] ~= nil))
 
     if (ml_entity) then
@@ -293,15 +290,13 @@ end
 ---@param player_index integer?
 ---@return miniloader.Data?
 function Controller:setup(main, config, player_index)
-    local entity_id = main.unit_number
+    local entity_id = assert(main.unit_number)
 
     local inserter_data = assert(prototypes.mod_data[const.name]).data[main.name]
     ---@cast inserter_data miniloader.ModData
 
     -- if tags were passed in and they contain a config, use that.
     config = This.Config:createConfiguration(main, config, player_index, inserter_data.nerf_mode)
-    config.direction = config.direction or main.direction
-    config.loader_type = config.loader_type or 'output'
 
     local loader = create_loader(main, config)
 

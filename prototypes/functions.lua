@@ -33,7 +33,6 @@ end
 ---@param variant string?
 ---@param mask_variant string?
 local function icon_gfx(tint, variant, mask_variant)
-    assert(variant)
     if not mask_variant then mask_variant = '' end
 
     local name = compute_dash_prefix(variant)
@@ -57,7 +56,6 @@ end
 ---@param offset integer?
 ---@return data.SpriteNWaySheet[]
 local function entity_sheets_gfx(tint, variant, offset)
-    assert(variant)
     local name = compute_dash_prefix(variant)
 
     return {
