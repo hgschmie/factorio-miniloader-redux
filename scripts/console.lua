@@ -1,6 +1,7 @@
 --------------------------------------------------------------------------------
 -- custom commands
 --------------------------------------------------------------------------------
+---@cast script +?
 assert(script)
 
 local Event = require('stdlib.event.event')
@@ -52,7 +53,7 @@ local function inspect_miniloaders(data)
 
 
     ---@param list LuaEntity[]
-    ---@param entity_type string
+    ---@param entity_type ("miniloader"|"loader"|"inserter")
     local function insert(list, entity_type)
         for _, entity in pairs(list) do
             if entity.valid then
@@ -227,8 +228,10 @@ local function rebuild_inserter(data)
                 entity.inserters[i] = nil
             end
 
-            ---@type miniloader.SpeedConfig
-            local speed_config = assert(prototypes.mod_data[const.name].data[entity.main.name].speed_config)
+            local inserter_data = assert(prototypes.mod_data[const.name]).data[entity.main.name]
+            ---@cast inserter_data miniloader.ModData
+
+            local speed_config = inserter_data.speed_config
             entity.config.highspeed = speed_config.items_per_second > 240
             local inserters, success = This.MiniLoader:createInserters(entity.main, speed_config, entity.config)
             if success then

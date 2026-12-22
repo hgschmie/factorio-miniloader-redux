@@ -1,6 +1,7 @@
 ------------------------------------------------------------------------
 -- Manage blueprint related state
 ------------------------------------------------------------------------
+---@cast script +?
 assert(script)
 assert(Framework)
 
@@ -96,6 +97,7 @@ end
 function FrameworkBlueprintManager:createEntityMap(entities, context)
     if not entities then return {} end
 
+    ---@type table<framework.tools.EntityKey, LuaEntity>
     local entity_map = {}
     for idx, entity in pairs(entities) do
         ---@type framework.blueprint.MapCallback?

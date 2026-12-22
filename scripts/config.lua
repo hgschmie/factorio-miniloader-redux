@@ -1,6 +1,7 @@
 ------------------------------------------------------------------------
 -- all the config things
 ------------------------------------------------------------------------
+---@cast script +?
 assert(script)
 
 local Position = require('stdlib.area.position')
@@ -10,27 +11,30 @@ local const = require('lib.constants')
 ---@class miniloader.EntityConfig
 local Config = {}
 
----@type miniloader.Config
+---@return miniloader.Config
 local function get_default_config()
-    return util.copy {
+    ---@type miniloader.Config
+    local default_config = {
         enabled = true,
         loader_type = const.loader_direction.input, -- freshly minted loader image is 'input'
+        direction = defines.direction.east,
         highspeed = false,
         nerf_mode = false,
         turbo_mode = false,
         lane_filter = false,
         circuit_set_filters = false,
         circuit_enable_disable = false,
-        circuit_condition = { constant = 0, comparator = '<', },
+        circuit_condition = { constant = 0, comparator = '<' },
         connect_to_logistic_network = false,
-        logistic_condition = { constant = 0, comparator = '<', },
+        logistic_condition = { constant = 0, comparator = '<' },
         filters = {},
         filter_mode = 'none',
         read_transfers = false,
         spoil_priority = This.MiniLoader.spoiling and 'none' or nil,
-        stack_size = 1, -- 1 is always supported
-        spill_mode = Framework.settings:startup_setting(const.settings_names.spill_items),
+        stack_size = 1,                             -- 1 is always supported
+        spill_mode = Framework.settings:startup_setting(const.settings_names.spill_items) == true,
     }
+    return util.copy(default_config)
 end
 
 --- loader and inserter control behavior keys
@@ -46,8 +50,14 @@ local CONTROL_BEHAVIOR_KEYS = {
 
 -- all keys except the control behavior keys and 'filters'
 local CONFIG_KEYS = {
-    'enabled', 'turbo_mode', 'lane_filter', 'filter_mode',
-    'read_transfers', 'spoil_priority', 'stack_size', 'spill_mode',
+    'enabled',
+    'turbo_mode',
+    'lane_filter',
+    'filter_mode',
+    'read_transfers',
+    'spoil_priority',
+    'stack_size',
+    'spill_mode',
 }
 
 --- see https://forums.factorio.com/viewtopic.php?t=133512
@@ -70,8 +80,8 @@ function Config:createConfiguration(main, parent_config, player_index, nerf_mode
     self:configureFromInserter(main, config)
 
     -- always copy the direction keys
-    config.direction = parent_config and parent_config.direction
-    config.loader_type = parent_config and parent_config.loader_type
+    config.direction = parent_config and parent_config.direction or config.direction
+    config.loader_type = parent_config and parent_config.loader_type or config.loader_type
 
     -- nerf mode is determined by the target inserter
     config.nerf_mode = nerf_mode
@@ -97,7 +107,7 @@ end
 function Config:createState()
     return {
         status = defines.entity_status.disabled,
-        filters = {}
+        filters = {},
     }
 end
 
@@ -153,8 +163,12 @@ function Config:updateConfigFromInserter(ml_config, inserter)
     end
 
     -- remove fulfilled flag, otherwise comparing configs won't work
-    ml_config.circuit_condition.fulfilled = nil
-    ml_config.logistic_condition.fulfilled = nil
+    if ml_config.circuit_condition then
+        ml_config.circuit_condition.fulfilled = nil
+    end
+    if ml_config.logistic_condition then
+        ml_config.logistic_condition.fulfilled = nil
+    end
 
     ml_config.read_transfers = control.circuit_read_hand_contents
     local stack_size = inserter.inserter_stack_size_override
@@ -214,8 +228,12 @@ function Config:updateConfigFromLoader(ml_config, loader)
     end
 
     -- remove fulfilled flag, otherwise comparing configs won't work
-    ml_config.circuit_condition.fulfilled = nil
-    ml_config.logistic_condition.fulfilled = nil
+    if ml_config.circuit_condition then
+        ml_config.circuit_condition.fulfilled = nil
+    end
+    if ml_config.logistic_condition then
+        ml_config.logistic_condition.fulfilled = nil
+    end
 
     ml_config.read_transfers = control.circuit_read_transfers
     local stack_size = loader.loader_belt_stack_size_override
@@ -236,7 +254,7 @@ function Config:updateFiltersFromLoader(ml_config, loader)
         return
     end
 
-    ml_config.filter_mode = loader.loader_filter_mode
+    ml_config.filter_mode = loader.loader_filter_mode and loader.loader_filter_mode or 'none'
 
     local filters = {}
     for i = 1, loader.filter_slot_count, 1 do
@@ -354,9 +372,9 @@ function Config:flushEntities(ml_entity)
 
     -- push as much as possible into the container (if any)
     if container and container.valid then
-        local container_inventory = ((ml_entity.config.loader_type == 'output')
-            and (container.get_output_inventory())
-            or container.get_inventory(defines.inventory.crafter_input)) or container.get_inventory(defines.inventory.chest)
+        local container_inventory = ((ml_entity.config.loader_type == 'output') and (container.get_output_inventory())
+            or container.get_inventory(defines.inventory.crafter_input))
+            or container.get_inventory(defines.inventory.chest)
         if container_inventory then
             for idx = 1, #inventory, 1 do
                 local stack = inventory[idx]
@@ -384,6 +402,9 @@ function Config:flushEntities(ml_entity)
 
     inventory.destroy()
 end
+
+---@type table<PrototypeFilterMode, ("blacklist"|"whitelist")?>
+local loader_to_inserter_mode = { whitelist = 'whitelist', blacklist = 'blacklist' }
 
 ---@param ml_entity miniloader.Data
 local function update_filters(ml_entity)
@@ -414,7 +435,7 @@ local function update_filters(ml_entity)
 
     for _, inserter in pairs(ml_entity.inserters) do
         inserter.use_filters = use_filters
-        inserter.inserter_filter_mode = inserter_filter_mode
+        inserter.inserter_filter_mode = loader_to_inserter_mode[inserter_filter_mode]
 
         for i = 1, inserter.filter_slot_count, 1 do
             local filter = ml_entity.config.filters[i]
@@ -461,8 +482,9 @@ end
 ---@param entity LuaEntity
 ---@param ml_config miniloader.Config
 function Config:configureFromInserter(entity, ml_config)
-    ---@type miniloader.ModData
-    local inserter_data = assert(prototypes.mod_data[const.name].data[entity.name])
+    local inserter_data = assert(prototypes.mod_data[const.name]).data[entity.name]
+    ---@cast inserter_data miniloader.ModData
+
     -- 240 is max speed for one lane
     ml_config.highspeed = inserter_data.speed_config.items_per_second > 240
     ml_config.nerf_mode = inserter_data.nerf_mode
@@ -472,6 +494,7 @@ end
 ---@return miniloader.Config
 function Config:readConfigFromTag(tag_value)
     assert(tag_value)
+
     local ml_config = util.copy(tag_value)
 
     if ml_config.inserter_config then
@@ -492,8 +515,7 @@ function Config:readConfigFromTag(tag_value)
         ml_config.inserter_config.loader_filter_mode = nil
 
         if table_size(ml_config.inserter_config) > 0 then
-            Framework.logger.log(1, 'readConfigFromTag', 'Dropping unknown pre-1.0 inserter_config keys: %s',
-                function() return serpent.line(ml_config.inserter_config) end)
+            Framework.logger.log(1, 'readConfigFromTag', 'Dropping unknown pre-1.0 inserter_config keys: %s', function() return serpent.line(ml_config.inserter_config) end)
         end
 
         if This.MiniLoader.spoiling then
@@ -522,8 +544,12 @@ function Config:readConfigFromTag(tag_value)
     end
 
     -- remove fulfilled flag, otherwise comparing configs won't work
-    ml_config.circuit_condition.fulfilled = nil
-    ml_config.logistic_condition.fulfilled = nil
+    if ml_config.circuit_condition then
+        ml_config.circuit_condition.fulfilled = nil
+    end
+    if ml_config.logistic_condition then
+        ml_config.logistic_condition.fulfilled = nil
+    end
 
     -- apply nerf mode
     if ml_config.nerf_mode then
@@ -534,6 +560,7 @@ function Config:readConfigFromTag(tag_value)
         ml_config.spoil_priority = FIX_SPOIL_PRIO[ml_config.spoil_priority]
     end
 
+    ---@cast ml_config miniloader.Config
     -- and finally fix the filters
     self:sanitizeConfiguration(ml_config)
 
@@ -541,7 +568,7 @@ function Config:readConfigFromTag(tag_value)
 end
 
 ---@param ml_config miniloader.Config
----@param inserter BlueprintEntity.inserter
+---@param inserter BlueprintEntity
 function Config:readConfigFromBlueprintInserter(ml_config, inserter)
     ---@type InserterBlueprintControlBehavior
     local control_behavior = inserter.control_behavior or {}
@@ -557,8 +584,12 @@ function Config:readConfigFromBlueprintInserter(ml_config, inserter)
     end
 
     -- remove fulfilled flag, otherwise comparing configs won't work
-    ml_config.circuit_condition.fulfilled = nil
-    ml_config.logistic_condition.fulfilled = nil
+    if ml_config.circuit_condition then
+        ml_config.circuit_condition.fulfilled = nil
+    end
+    if ml_config.logistic_condition then
+        ml_config.logistic_condition.fulfilled = nil
+    end
 
     if This.MiniLoader.spoiling then
         ml_config.spoil_priority = ml_config.nerf_mode and 'none' or FIX_SPOIL_PRIO[inserter.spoil_priority]

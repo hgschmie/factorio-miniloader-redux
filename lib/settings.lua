@@ -4,7 +4,7 @@
 
 local const = require('lib.constants')
 
----@type table<FrameworkSettings.name, FrameworkSettingsGroup>
+---@type ff2.ModSettings
 local Settings = {
     player = {
         [const.settings_names.default_mode] = { key = const.settings.default_mode, value = 'normal', },

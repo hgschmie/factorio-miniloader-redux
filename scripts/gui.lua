@@ -1,6 +1,7 @@
 ------------------------------------------------------------------------
 -- GUI code
 ------------------------------------------------------------------------
+---@cast script +?
 assert(script)
 
 local util = require('util')
@@ -15,7 +16,7 @@ local const = require('lib.constants')
 
 ---@class miniloader.Gui
 local Gui = {
-    AUX_GUI_NAME = 'miniloader'
+    AUX_GUI_NAME = 'miniloader',
 }
 
 local function get_gui_event_definition()
@@ -31,7 +32,6 @@ local function get_gui_event_definition()
         callback = Gui.guiUpdater,
     }
 end
-
 
 ---@param gui framework.gui
 ---@return framework.gui.element_definition ui
@@ -136,7 +136,7 @@ local function spill_gui(gui, ml_entity)
                 caption = { '', { const:locale('spill_stuck_items') }, ' [img=info]' },
                 tooltip = { const:locale('spill_stuck_items_tooltip') },
                 name = 'spill_stuck_items',
-                elem_tags = { mode = 'spill_stuck_items', },
+                elem_tags = { mode = 'spill_stuck_items' },
                 handler = { [defines.events.on_gui_checked_state_changed] = gui_events.onSpillMode },
                 state = ml_entity.config.spill_mode,
                 enabled = true,
@@ -146,7 +146,7 @@ local function spill_gui(gui, ml_entity)
                 caption = { '', { const:locale('discard_stuck_items') }, ' [img=info]' },
                 tooltip = { const:locale('discard_stuck_items_tooltip') },
                 name = 'discard_stuck_items',
-                elem_tags = { mode = 'discard_stuck_items', },
+                elem_tags = { mode = 'discard_stuck_items' },
                 handler = { [defines.events.on_gui_checked_state_changed] = gui_events.onSpillMode },
                 state = not ml_entity.config.spill_mode,
                 enabled = true,
@@ -208,14 +208,13 @@ function Gui.onToggleSpoilage(event, gui)
     local ml_entity = This.MiniLoader:getEntity(gui.entity_id)
     if not ml_entity then return end
 
-    ---@type miniloader.GuiContext
-    local gui_context = gui.context
+    local gui_context = gui.context --[[@as miniloader.GuiContext ]]
 
     local element = event.element
     if element.state then
         ml_entity.config.spoil_priority = gui_context.spoil_priority
     else
-        gui_context.spoil_priority = ml_entity.config.spoil_priority
+        gui_context.spoil_priority = ml_entity.config.spoil_priority or 'none'
         ml_entity.config.spoil_priority = 'none'
     end
 end
@@ -227,7 +226,7 @@ function Gui.onSpoilPriority(event, gui)
     if not ml_entity then return end
 
     local element = event.element
-    ml_entity.config.spoil_priority = assert(element.tags.mode)
+    ml_entity.config.spoil_priority = assert(element.tags.mode) --[[@as SpoilPriority ]]
 end
 
 ---@param event EventData.on_gui_checked_state_changed
@@ -309,7 +308,6 @@ local function update_gui(gui, ml_entity)
     discard_stuck_items.state = not ml_entity.config.spill_mode
 end
 
-
 ---@param gui framework.gui
 ---@return boolean
 function Gui.guiUpdater(gui)
@@ -318,8 +316,7 @@ function Gui.guiUpdater(gui)
 
     This.Config:updateConfigFromLoader(ml_entity.config, ml_entity.loader)
 
-    ---@type miniloader.GuiContext
-    local context = gui.context
+    local context = gui.context --[[@as miniloader.GuiContext ]]
 
     local refresh_config = not (context.last_config and table.compare(context.last_config, ml_entity.config))
 
@@ -355,14 +352,13 @@ function Gui.openGui(entity, player_index)
     local player = Player.get(player_index)
     if not player then return end
 
-
     -- nerf mode
     if ml_entity.config.nerf_mode then
         player.opened = nil
         return
     end
 
-    ---@class miniloader.GuiContext
+    ---@class miniloader.GuiContext: framework.gui.context
     ---@field last_config table<string, any>?
     ---@field spoil_priority SpoilPriority
     local gui_state = {
@@ -379,9 +375,8 @@ function Gui.openGui(entity, player_index)
         entity_id = ml_entity.main.unit_number,
     }
 
-    if game.players[player_index].opened == ml_entity.loader then return end
-
-    game.players[player_index].opened = ml_entity.loader
+    if player.opened == ml_entity.loader then return end
+    player.opened = ml_entity.loader
 end
 
 ---@param event EventData.on_gui_closed

@@ -54,9 +54,10 @@
 
 ---@alias ff2.ModSettings table<FrameworkSettings.name, FrameworkSettingsGroup>
 ---@alias FrameworkSettingsStorage table<string, FrameworkSettingValue?>
+---@alias FrameworkPlayerSettingsStorage table<integer|string, FrameworkSettingsStorage>
 
 ---@class FrameworkSettingsProvider
----@field values FrameworkSettingsStorage?
+---@field values (FrameworkSettingsStorage|FrameworkPlayerSettingsStorage)?
 ---@field definitions FrameworkSettingsGroup
 ---@field load_value fun(name: string, player_index: integer?): ModSetting?
 ---@field store_value fun(name: string, value: FrameworkSettingValue, player_index: integer?)?
@@ -67,7 +68,7 @@
 ---@alias FrameworkSettingValue (int)|(double)|(boolean)|(string)|(Color)
 
 ---@class FrameworkSetting
----@field key string
+---@field key string?
 ---@field value FrameworkSettingValue
 
----@alias FrameworkSettingsGroup table<string, FrameworkSetting>
+---@alias FrameworkSettingsGroup table<string?, FrameworkSetting>

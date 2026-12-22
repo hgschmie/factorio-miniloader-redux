@@ -11,8 +11,14 @@ assert(Framework)
 -- Factorio Framework 2 (ff2)
 
 ---@class ff2.RemoteApisManager
+---@field settings fun()
+---@field data fun()
+---@field data_updates fun()
+---@field data_final_fixes fun()
+---@field runtime fun()
 local RemoteApis = {
     runtime = function()
+        ---@cast script +?
         assert(script)
         if not (This and This.remote_apis) then return end
 
@@ -34,7 +40,7 @@ local RemoteApis = {
 }
 
 local RemoteApis_mt = {
-    __index = function(_, stage)
+    __index = function(_, _stage)
         return function() end
     end
 }
