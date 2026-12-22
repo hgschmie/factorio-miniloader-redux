@@ -1,4 +1,5 @@
 releases
 .vscode
-claude-issues.md
-.claude/
+.agents
+.tests
+AGENTS.md
