@@ -98,7 +98,6 @@ function Snapping:correct_direction(direction, pre_build)
     return corrected_direction
 end
 
-
 -- set loader direction according to the entity in front. Unlike other snapping code,
 -- this only considers the entity in front of the loader
 --
@@ -150,7 +149,7 @@ local function find_loader_by_entity(entity)
         type = const.miniloader_type_names,
         name = const.supported_type_names,
         area = area,
-        force = entity.force
+        force = entity.force,
     }
 
     local ml_entities = {}
@@ -217,7 +216,6 @@ function Snapping:updateNeighborLoaders(entity, no_snapping)
 
     local ml_entities = find_loader_by_entity(entity)
     for _, ml_entity in pairs(ml_entities) do
-
         if not no_snapping then
             self:snapToNeighbor(ml_entity)
         end

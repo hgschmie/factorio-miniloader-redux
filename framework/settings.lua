@@ -178,10 +178,11 @@ function FrameworkSettings:runtime_settings()
 end
 
 --- Access a single runtime setting.
----@param name string
+---@param name string?
 ---@param new_value FrameworkSettingValue?
 ---@return FrameworkSettingValue? result
 function FrameworkSettings:runtime_setting(name, new_value)
+    assert(name)
     local value = self:runtime_settings()[name]
     if new_value ~= nil then
         self:set_setting('runtime', name, new_value)

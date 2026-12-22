@@ -23,7 +23,7 @@ local migration = require('scripts.migration')
 -- entity create / delete
 --------------------------------------------------------------------------------
 
----@param event EventData.on_built_entity | EventData.on_robot_built_entity | EventData.on_space_platform_built_entity | EventData.script_raised_revive | EventData.script_raised_built
+---@param event EventData.on_built_entity|EventData.on_robot_built_entity|EventData.on_space_platform_built_entity|EventData.script_raised_revive|EventData.script_raised_built
 local function on_entity_created(event)
     local entity = event and event.entity
     if not (entity and entity.valid) then return end
@@ -53,7 +53,7 @@ local function on_entity_created(event)
         local tombstone = Framework.Tombstone:retrieveLatestTombstoneByType {
             position = entity.position,
             surface_index = entity.surface_index,
-            type = tools.getType(entity)
+            type = tools.getType(entity),
         }
         if tombstone then
             config = This.MiniLoader:deserializeConfiguration(tombstone.data)
@@ -88,7 +88,7 @@ local function on_entity_created(event)
     This.MiniLoader:create(entity, config, no_snapping, player_index)
 end
 
----@param event EventData.on_player_mined_entity | EventData.on_robot_mined_entity | EventData.on_space_platform_mined_entity | EventData.script_raised_destroy
+---@param event EventData.on_player_mined_entity|EventData.on_robot_mined_entity|EventData.on_space_platform_mined_entity|EventData.script_raised_destroy
 local function on_entity_deleted(event)
     local entity = event and event.entity
     if not (entity and entity.valid) then return end
@@ -167,7 +167,7 @@ local function on_undo_redo_applied(event)
             if inserter and inserter.valid then
                 local ml_entity = This.MiniLoader:getEntity(inserter.unit_number)
                 if ml_entity then
-                    This.Config:readConfigFromBlueprintInserter(ml_entity.config, action.entity_with_previous_settings)
+                    This.Config:readConfigFromBlueprintInserter(ml_entity.config, action.entity_with_previous_settings --[[@as BlueprintEntity.inserter ]])
                     This.MiniLoader:reconfigure(ml_entity)
                 end
             end
@@ -241,7 +241,7 @@ end
 -- Entity snapping
 --------------------------------------------------------------------------------
 
----@param event EventData.on_built_entity | EventData.on_robot_built_entity | EventData.script_raised_revive | EventData.script_raised_built
+---@param event EventData.on_built_entity|EventData.on_robot_built_entity|EventData.script_raised_revive|EventData.script_raised_built
 local function on_snappable_entity_created(event)
     if not Framework.settings:runtime_setting(const.settings_names.loader_snapping) then return end
 
@@ -252,7 +252,7 @@ local function on_snappable_entity_created(event)
     if const.supported_types[entity.name] then return end
 
     -- if the entity is marked as non-snapping, don't update loaders
-    local no_snapping = event.tags and event.tags[const.no_snapping_tag_name]
+    local no_snapping = event.tags and event.tags[const.no_snapping_tag_name] or false --[[@as boolean ]]
 
     This.Snapping:updateLoaders(entity, no_snapping)
 end
@@ -262,7 +262,6 @@ local function on_snappable_entity_rotated(event)
 
     local entity = event and event.entity
     if not (entity and entity.valid) then return end
-
 
     -- if this is an actual miniloader, don't snap it
     if const.supported_types[entity.name] then return end

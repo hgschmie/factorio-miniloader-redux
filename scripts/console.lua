@@ -51,7 +51,6 @@ local function inspect_miniloaders(data)
         inserter = 0,
     }
 
-
     ---@param list LuaEntity[]
     ---@param entity_type ("miniloader"|"loader"|"inserter")
     local function insert(list, entity_type)
@@ -244,7 +243,6 @@ local function rebuild_inserter(data)
         return { const:locale('command_rebuild_miniloader_inserters_result') }
     end, data)
 end
-
 
 function Console:register_commands()
     commands.add_command('inspect-miniloaders', { const:locale('command_inspect_miniloaders') }, inspect_miniloaders)

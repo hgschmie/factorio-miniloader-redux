@@ -139,7 +139,7 @@ end
 ---@return BlueprintEntity?
 local function create_entity(blueprint_entity)
     local new_entity = util.copy(blueprint_entity)
-    new_entity.name = Migration.migrations[blueprint_entity.name]
+    new_entity.name = assert(Migration.migrations[blueprint_entity.name])
     return new_entity
 end
 

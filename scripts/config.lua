@@ -515,7 +515,9 @@ function Config:readConfigFromTag(tag_value)
         ml_config.inserter_config.loader_filter_mode = nil
 
         if table_size(ml_config.inserter_config) > 0 then
-            Framework.logger.log(1, 'readConfigFromTag', 'Dropping unknown pre-1.0 inserter_config keys: %s', function() return serpent.line(ml_config.inserter_config) end)
+            Framework.logger.log(1, 'readConfigFromTag', 'Dropping unknown pre-1.0 inserter_config keys: %s', function()
+                return serpent.line(ml_config.inserter_config)
+            end)
         end
 
         if This.MiniLoader.spoiling then
@@ -568,7 +570,7 @@ function Config:readConfigFromTag(tag_value)
 end
 
 ---@param ml_config miniloader.Config
----@param inserter BlueprintEntity
+---@param inserter BlueprintEntity.inserter
 function Config:readConfigFromBlueprintInserter(ml_config, inserter)
     ---@type InserterBlueprintControlBehavior
     local control_behavior = inserter.control_behavior or {}

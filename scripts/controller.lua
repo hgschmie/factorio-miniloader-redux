@@ -35,7 +35,6 @@ local Controller = {
 --
 -- dropoff is 0/0.25 and 0/-0.25
 
-
 Controller.positions = {
     [defines.direction.north] = {},
     [defines.direction.east] = {},
@@ -46,11 +45,11 @@ Controller.positions = {
 ---@type integer
 local positions = 8 -- number of "outside" positions
 ---@type double
-local step = 0.25   -- increment per step
+local step = 0.25 -- increment per step
 ---@type double
-local shift = 0.25  -- shift for the position (either left/right or up/down, depending on orientation)
+local shift = 0.25 -- shift for the position (either left/right or up/down, depending on orientation)
 
-local count = 0     -- goes 0 .. 3 to choose the four sets of data
+local count = 0 -- goes 0 .. 3 to choose the four sets of data
 for direction in pairs(Controller.positions) do
     local v = bit32.band(count, 1) == 1
     local h = (bit32.band(count, 2) == 2) and 1 or -1
@@ -75,11 +74,12 @@ end
 --- Called when the mod is initialized
 function Controller:init()
     ---@type miniloader.Storage
-    storage.ml_data = storage.ml_data or {
-        count = 0,
-        by_main = {},
-        open_guis = {},
-    }
+    storage.ml_data = storage.ml_data
+        or {
+            count = 0,
+            by_main = {},
+            open_guis = {},
+        }
 end
 
 ------------------------------------------------------------------------
@@ -112,8 +112,7 @@ end
 function Controller:setEntity(entity_id, ml_entity)
     assert(entity_id)
 
-    assert((ml_entity ~= nil and storage.ml_data.by_main[entity_id] == nil)
-        or (ml_entity == nil and storage.ml_data.by_main[entity_id] ~= nil))
+    assert((ml_entity ~= nil and storage.ml_data.by_main[entity_id] == nil) or (ml_entity == nil and storage.ml_data.by_main[entity_id] ~= nil))
 
     if (ml_entity) then
         assert(Is.Valid(ml_entity.main) and ml_entity.main.unit_number == entity_id)
@@ -124,8 +123,7 @@ function Controller:setEntity(entity_id, ml_entity)
 
     if storage.ml_data.count < 0 then
         storage.ml_data.count = table_size(storage.ml_data.by_main)
-        Framework.logger.log(0, 'setEntity', 'Miniloader count got negative (bug), size is now: %d',
-            function() return storage.ml_data.count end)
+        Framework.logger.log(0, 'setEntity', 'Miniloader count got negative (bug), size is now: %d', function() return storage.ml_data.count end)
     end
 end
 
@@ -254,7 +252,7 @@ function Controller:deserializeConfiguration(tags)
     if not (tags and tags[const.config_tag_name]) then return nil, false end
 
     ---@type miniloader.Config
-    local ml_config = This.Config:readConfigFromTag(tags[const.config_tag_name])
+    local ml_config = This.Config:readConfigFromTag(tags[const.config_tag_name] --[[@as table<string, Any> ]])
     return ml_config, tostring(tags[const.no_snapping_tag_name]) == 'true'
 end
 
@@ -311,7 +309,7 @@ function Controller:setup(main, config, player_index)
     ---@type miniloader.Data
     local ml_entity = {
         main = main,
-        loader = loader,
+        loader = loader --[[@as LuaEntity ]], -- if the loader is nil, the next block will destroy the entity
         inserters = inserters,
         config = util.copy(config),
         state = This.Config:createState(),
@@ -435,7 +433,7 @@ local function configure_regular_mode(ml_entity)
 
     -- connect inserters and loader
     local back_position = Position(ml_entity.main.position):translate(config.direction, -1)
-    local front_position = Position(ml_entity.main.position)     -- position is limited to 240 items/sec
+    local front_position = Position(ml_entity.main.position)                                -- position is limited to 240 items/sec
     local hs_front_position = Position(ml_entity.main.position):translate(config.direction, 0.375)
 
     for inserter_index, inserter in pairs(ml_entity.inserters) do
@@ -477,7 +475,7 @@ local function configure_regular_mode(ml_entity)
 
             -- see if there is a perpendicular belt
             local entities = ml_entity.main.surface.find_entities_filtered {
-                type = { 'transport-belt', 'underground-belt', },
+                type = { 'transport-belt', 'underground-belt' },
                 area = Position(back_position):expand_to_area(0.5),
                 force = ml_entity.main.force,
             }
@@ -502,7 +500,6 @@ local function configure_regular_mode(ml_entity)
             draw_position(ml_entity, inserter.position, { r = 0, g = 0, b = 1 }, inserter_index)
         end
     end
-
 end
 
 ---@param ml_entity miniloader.Data

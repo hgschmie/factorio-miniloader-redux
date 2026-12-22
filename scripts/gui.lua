@@ -19,6 +19,7 @@ local Gui = {
     AUX_GUI_NAME = 'miniloader',
 }
 
+---@return framework.gui_manager.event_definition
 local function get_gui_event_definition()
     ---@type framework.gui_manager.event_definition
     return {
@@ -61,7 +62,7 @@ local function spoilage_gui(gui)
                 type = 'radiobutton',
                 caption = { 'gui-inserter.spoiled-first' },
                 name = 'spoiled_first',
-                elem_tags = { mode = 'spoiled-first', },
+                elem_tags = { mode = 'spoiled-first' },
                 handler = { [defines.events.on_gui_checked_state_changed] = gui_events.onSpoilPriority },
                 state = false,
                 enabled = false,
@@ -70,7 +71,7 @@ local function spoilage_gui(gui)
                 type = 'radiobutton',
                 caption = { 'gui-inserter.fresh-first' },
                 name = 'fresh_first',
-                elem_tags = { mode = 'fresh-first', },
+                elem_tags = { mode = 'fresh-first' },
                 handler = { [defines.events.on_gui_checked_state_changed] = gui_events.onSpoilPriority },
                 state = false,
                 enabled = false,

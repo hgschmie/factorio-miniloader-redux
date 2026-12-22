@@ -64,7 +64,7 @@
 --- for 1.0, config works differently. It contains all of the config settings detached from
 --- the inserter and loader. For each entity, the control behavior (and additional entity settings)
 --- are generated from the config and if read from an entity, they are updated here.
----@class miniloader.Config
+---@class miniloader.Config : table<string, any>
 ---@field enabled boolean                                Is this miniloader active? (FIXME - has no function right now)
 ---@field loader_type miniloader.LoaderDirection         Direction of the loader. The loader_type and the direction combined define the direction of the loader entity
 ---@field direction defines.direction                    Direction of the miniloader. This is always the inserter direction and is never changed by the mod (only by player interaction)
