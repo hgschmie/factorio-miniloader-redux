@@ -13,8 +13,6 @@ local const = require('lib.constants')
 
 local DEBUG_MODE = Framework.settings:get_debug_level() >= 1
 
-local DIRECTION_SIZE = table_size(defines.direction)
-
 ---@class miniloader.Snapping
 local Snapping = {}
 
@@ -72,30 +70,6 @@ end
 function Snapping:compute_loader_direction(config)
     -- output loader points in the same direction as the miniloader, input loader points in opposite direction
     return config.loader_type == const.loader_direction.output and config.direction or Direction.opposite(config.direction)
-end
-
---- Corrects a given direction based on the prebuild information about rotation and flipping.
---- This is most useful when building entities from a blueprint.
----@param direction defines.direction
----@param pre_build ff2.ghost_manager.PreBuild?
----@return defines.direction corrected_direction
-function Snapping:correct_direction(direction, pre_build)
-    if not pre_build then return direction end
-
-    -- correct blueprint flipping
-    local corrected_direction = direction
-    if pre_build.flip_horizontal and This.Snapping:is_horizontal(direction) then
-        corrected_direction = Direction.opposite(corrected_direction)
-    end
-
-    if pre_build.flip_vertical and This.Snapping:is_vertical(direction) then
-        corrected_direction = Direction.opposite(corrected_direction)
-    end
-
-    -- correct blueprint rotation
-    corrected_direction = (corrected_direction + pre_build.direction) % DIRECTION_SIZE
-
-    return corrected_direction
 end
 
 -- set loader direction according to the entity in front. Unlike other snapping code,

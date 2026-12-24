@@ -31,8 +31,6 @@ local function on_entity_created(event)
     ---@type Tags?
     local tags = event.tags
     local player_index = event.player_index
-    ---@type ff2.ghost_manager.PreBuild?
-    local pre_build
 
     ---@type miniloader.Config?, boolean
     local config, no_snapping = nil, false
@@ -42,14 +40,15 @@ local function on_entity_created(event)
     if entity_ghost then
         tags = tags or entity_ghost.tags
         player_index = player_index or entity_ghost.player_index
-        pre_build = pre_build or entity_ghost.pre_build
     end
 
     if tags then
         config, no_snapping = This.MiniLoader:deserializeConfiguration(tags)
+        -- Factorio rotates and flips the placed entity, but the blueprint tags keep
+        -- the original direction. Scripted revivals may have no pre-build event.
+        if config then config.direction = entity.direction end
     else
-        -- was it a fast upgrade, which leaves no traces. Pick up a tombstone that was dropped
-        -- when the old entity was destroyed
+        -- Fast upgrades inherit the old loader's direction and can snap to neighbors.
         local tombstone = Framework.Tombstone:retrieveLatestTombstoneByType {
             position = entity.position,
             surface_index = entity.surface_index,
@@ -57,20 +56,7 @@ local function on_entity_created(event)
         }
         if tombstone then
             config = This.MiniLoader:deserializeConfiguration(tombstone.data)
-            no_snapping = false
         end
-    end
-
-    if player_index and not pre_build then
-        pre_build = Framework.Ghost:getPreBuild(player_index)
-    end
-
-    -- If there was a pre_build event, the entity was rotated and may
-    -- point in a different direction than the config. remove the
-    -- direction from the config and let the code pick up the entity
-    -- direction later
-    if pre_build and config then
-        config.direction = nil
     end
 
     -- this is a workaround for https://forums.factorio.com/viewtopic.php?t=133860
