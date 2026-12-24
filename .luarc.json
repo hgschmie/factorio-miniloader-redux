@@ -10,5 +10,11 @@
     },
     "strict": {
         "tableIndex": true
+    },
+    "workspace": {
+        "ignoreDir": [
+            ".tests",
+            ".agents"
+        ]
     }
 }
