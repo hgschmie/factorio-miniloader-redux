@@ -337,12 +337,7 @@ function Controller:create(main, config, no_snapping, player_index)
     local ml_entity = self:setup(main, config, player_index)
     if not ml_entity then return nil end
 
-    if config then
-        -- support blueprint parameters. In this case, there is a config but the
-        -- inserter also has filters set. Reset the filters from the config and read
-        -- the actual filter values out of the inserter
-        This.Config:updateFiltersFromInserter(ml_entity.config, main, true)
-    else
+    if not config then
         This.Config:updateConfigFromInserter(ml_entity.config, main)
     end
 

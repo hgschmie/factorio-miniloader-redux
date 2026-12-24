@@ -186,6 +186,33 @@ function Config:updateConfigFromInserter(ml_config, inserter)
     self:updateFiltersFromInserter(ml_config, inserter)
 end
 
+-- Factorio applies rotation, mirroring and parameters to the placed inserter.
+-- The blueprint tags still contain the original values.
+---@param ml_config miniloader.Config
+---@param inserter LuaEntity
+function Config:updateFromBlueprintEntity(ml_config, inserter)
+    ml_config.direction = inserter.direction
+    if ml_config.nerf_mode then return end
+
+    self:updateFiltersFromInserter(ml_config, inserter, true)
+
+    -- Older blueprints may store conditions only in the tags.
+    local control = inserter.get_control_behavior() --[[@as LuaInserterControlBehavior? ]]
+    if not control then return end
+
+    local circuit = control.circuit_enable_disable and control.circuit_condition
+    if circuit then
+        circuit.fulfilled = nil
+        ml_config.circuit_condition = circuit
+    end
+
+    local logistic = control.connect_to_logistic_network and control.logistic_condition
+    if logistic then
+        logistic.fulfilled = nil
+        ml_config.logistic_condition = logistic
+    end
+end
+
 ---@param ml_config miniloader.Config
 ---@param inserter LuaEntity
 ---@param update boolean?

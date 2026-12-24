@@ -44,9 +44,7 @@ local function on_entity_created(event)
 
     if tags then
         config, no_snapping = This.MiniLoader:deserializeConfiguration(tags)
-        -- Factorio rotates and flips the placed entity, but the blueprint tags keep
-        -- the original direction. Scripted revivals may have no pre-build event.
-        if config then config.direction = entity.direction end
+        if config then This.Config:updateFromBlueprintEntity(config, entity) end
     else
         -- Fast upgrades inherit the old loader's direction and can snap to neighbors.
         local tombstone = Framework.Tombstone:retrieveLatestTombstoneByType {
