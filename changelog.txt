@@ -3,6 +3,7 @@ Version: 2.2.6
 Date: ????
   Minor Features:
     - Add PRO-1 and PRO-2 miniloaders for 'Advanced Furnaces 2: Improved' on Factorio 2.1.
+    - Add Japanese localization, contributed by @omemot in PR #49.
   Bugfixes:
     - loaders now correctly follow insert limits in turbo mode
     - Fix Miniloaders facing the wrong way when pasting rotated or mirrored blueprints in Blueprint Sandboxes (#53).
