@@ -6,6 +6,7 @@ Date: ????
   Bugfixes:
     - loaders now correctly follow insert limits in turbo mode
     - Fix Miniloaders facing the wrong way when pasting rotated or mirrored blueprints in Blueprint Sandboxes (#53).
+    - Fix output Miniloaders re-enabling the stack size override after closing the GUI (#46, #52).
 ---------------------------------------------------------------------------------------------------
 Version: 2.2.5
 Date: 2026-12-21

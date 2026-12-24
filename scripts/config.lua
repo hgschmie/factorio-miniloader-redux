@@ -236,10 +236,10 @@ function Config:updateConfigFromLoader(ml_config, loader)
     end
 
     ml_config.read_transfers = control.circuit_read_transfers
-    local stack_size = loader.loader_belt_stack_size_override
 
-    if stack_size > 0 then -- do not reset to default
-        ml_config.stack_size = stack_size
+    -- Clearing the override in the output loader GUI sets it to zero.
+    if loader.prototype.loader_adjustable_belt_stack_size and loader.loader_type == 'output' then
+        ml_config.stack_size = loader.loader_belt_stack_size_override
     end
 
     self:updateFiltersFromLoader(ml_config, loader)
