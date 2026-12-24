@@ -8,6 +8,7 @@ Date: ????
     - Fix Miniloaders facing the wrong way when pasting rotated or mirrored blueprints in Blueprint Sandboxes (#53).
     - Fix output Miniloaders re-enabling the stack size override after closing the GUI (#46, #52).
     - Fix Miniloaders ignoring blueprint parameters for signals and constants in circuit and logistic conditions (#48).
+    - Fix quality-only filters on Miniloaders and reapply them in existing saves (#50).
 ---------------------------------------------------------------------------------------------------
 Version: 2.2.5
 Date: 2026-12-21

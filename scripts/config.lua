@@ -430,6 +430,22 @@ function Config:flushEntities(ml_entity)
     inventory.destroy()
 end
 
+-- A quality-only filter has no item name. Clear empty slots and filters
+-- referencing removed prototypes so the previous selection cannot stay active.
+---@param entity LuaEntity
+---@param filters ItemFilter[]
+local function write_filters(entity, filters)
+    for i = 1, entity.filter_slot_count do
+        local filter = filters[i]
+        if filter and ((not filter.name and not filter.quality)
+            or (filter.name and not prototypes.item[filter.name])
+            or (filter.quality and not prototypes.quality[filter.quality])) then
+            filter = nil
+        end
+        entity.set_filter(i, filter)
+    end
+end
+
 ---@param ml_entity miniloader.Data
 local function update_filters(ml_entity)
     if ml_entity.config.filter_mode == ml_entity.state.filter_mode and table.compare(ml_entity.config.filters, ml_entity.state.filters) then return end
@@ -443,13 +459,7 @@ local function update_filters(ml_entity)
 
     -- loader
 
-    for i = 1, ml_entity.loader.filter_slot_count, 1 do
-        local filter = ml_entity.config.filters[i]
-        if filter and prototypes.item[filter.name] then
-            ml_entity.loader.set_filter(i, filter)
-        end
-    end
-
+    write_filters(ml_entity.loader, ml_entity.config.filters)
     ml_entity.loader.loader_filter_mode = has_filters and ml_entity.config.filter_mode or 'none'
 
     -- inserters
@@ -461,12 +471,7 @@ local function update_filters(ml_entity)
         inserter.use_filters = use_filters
         inserter.inserter_filter_mode = inserter_filter_mode
 
-        for i = 1, inserter.filter_slot_count, 1 do
-            local filter = ml_entity.config.filters[i]
-            if filter and prototypes.item[filter.name] then
-                inserter.set_filter(i, filter)
-            end
-        end
+        write_filters(inserter, ml_entity.config.filters)
     end
 
     ml_entity.state.filter_mode = ml_entity.config.filter_mode
