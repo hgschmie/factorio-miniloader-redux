@@ -32,7 +32,7 @@ local function get_default_config()
         filter_mode = 'none',
         read_transfers = false,
         spoil_priority = This.MiniLoader.spoiling and 'none' or nil,
-        stack_size = 1,                             -- 1 is always supported
+        stack_size = 0, -- No override. Use the force's researched belt stack size.
         spill_mode = Framework.settings:startup_setting(const.settings_names.spill_items) == true,
     }
     return util.copy(default_config)
