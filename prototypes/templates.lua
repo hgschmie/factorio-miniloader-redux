@@ -9,6 +9,7 @@ local SUPPORTED_MODS = {
     ['base'] = 'base',
     ['space-age'] = 'space_age',
     ['matts-logistics'] = 'matt',
+    ['UltimateBeltsSpaceAgePlus'] = 'ultimate_belts',
     ['Krastorio2'] = 'krastorio',
     ['bobelectronics'] = 'bob_electronics',
     ['boblogistics'] = 'bob',
@@ -85,12 +86,26 @@ local SPEED_SETTINGS = {
         stack_size_bonus = 5,
         power_correction = 1080 / 317, -- PRO-2
     },
+    speed_135 = {
+        items_per_second = 135,
+        rotation_speed = 0.5,
+        inserter_pairs = 2,
+        stack_size_bonus = 2,
+        power_correction = 1467 / 662, -- Ultimate Belts Extreme Fast
+    },
     speed_180 = {
         items_per_second = 180,
         rotation_speed = 0.5,
         inserter_pairs = 2,
         stack_size_bonus = 2,
         power_correction = 2070 / 703, -- Extreme fast
+    },
+    speed_225 = {
+        items_per_second = 225,
+        rotation_speed = 0.5,
+        inserter_pairs = 4,
+        stack_size_bonus = 1,
+        power_correction = 2700 / 735, -- Ultimate Belts Extreme Express
     },
     speed_270 = {
         items_per_second = 270,
@@ -164,6 +179,11 @@ local function check_matt()
 end
 
 ---@return boolean
+local function check_ultimate_belts()
+    return game_mode.ultimate_belts or false
+end
+
+---@return boolean
 local function check_krastorio()
     return game_mode.krastorio or false
 end
@@ -229,6 +249,50 @@ local function select_data(data)
     -- may not exist
     assert(data.base, 'base data does not exist.')
     return data.base
+end
+
+---@param previous string
+---@param order string
+---@param tint string
+---@param speed_config miniloader.SpeedConfig?
+---@return miniloader.LoaderDefinition
+local function ultimate_belts_loader(previous, order, tint, speed_config)
+    return {
+        condition = check_ultimate_belts,
+        data = function(dash_prefix)
+            -- Strip the ub- namespace and trailing dash to get the belt mod's tier name.
+            local tier = string.sub(dash_prefix, 4, -2)
+            local graphics = tier == 'ultimate' and 'original-ultimate' or tier
+            local first = previous == max_loader
+            local previous_name = const:name_from_prefix(previous)
+            -- Preserve Matt's default upgrade from Express or Turbo when both mods are active.
+            local auto_upgrade = not first or not check_matt()
+
+            return {
+                order = order,
+                subgroup = 'belt',
+                stack_size = 50,
+                tint = util.color(tint) --[[@as data.Color]],
+                speed = assert(data.raw['transport-belt'][tier .. '-belt']).speed,
+                stack = STACKING_ENABLED,
+                upgrade_from = auto_upgrade and previous_name or nil,
+                corpse_gfx = graphics,
+                explosion_gfx = max_loader,
+                belt_gfx = graphics,
+                ingredients = function()
+                    return {
+                        { type = 'item', name = previous_name,                   amount = first and 1 or 2 },
+                        { type = 'item', name = graphics .. '-underground-belt', amount = 1 },
+                        { type = 'item', name = 'bulk-inserter',                 amount = first and 4 or 2 },
+                    } --[[@as data.IngredientPrototype[] ]]
+                end,
+                prerequisites = function()
+                    return { tier .. '-logistics', previous_name }
+                end,
+                speed_config = speed_config,
+            }
+        end,
+    }
 end
 
 ---@type table<string, miniloader.LoaderDefinition>
@@ -652,6 +716,16 @@ local loaders = {
             }
         end,
     },
+
+    -- =================================================
+    -- == Ultimate Belts Space Age Plus
+    -- =================================================
+
+    ['ub-ultra-fast']      = ultimate_belts_loader(max_loader,           'd[b]-f', '00b30cFF', SPEED_SETTINGS.speed_90),
+    ['ub-extreme-fast']    = ultimate_belts_loader('ub-ultra-fast',      'd[b]-g', 'e00000FF', SPEED_SETTINGS.speed_135),
+    ['ub-ultra-express']   = ultimate_belts_loader('ub-extreme-fast',    'd[b]-h', '3604b5E8', SPEED_SETTINGS.speed_180),
+    ['ub-extreme-express'] = ultimate_belts_loader('ub-ultra-express',   'd[b]-i', '002bffFF', SPEED_SETTINGS.speed_225),
+    ['ub-ultimate']        = ultimate_belts_loader('ub-extreme-express', 'd[b]-j', '00ffddD1', SPEED_SETTINGS.speed_270),
 
     -- =================================================
     -- == Krastorio 2
