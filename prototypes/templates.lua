@@ -19,8 +19,6 @@ local SUPPORTED_MODS = {
     ['TurboBelt'] = 'turbo_belt',
 }
 
-local STACKING_ENABLED = feature_flags.space_travel
-
 ---@type table<string, miniloader.SpeedConfig>
 local SPEED_SETTINGS = {
     speed_3_75 = {
@@ -56,7 +54,7 @@ local SPEED_SETTINGS = {
         rotation_speed = 0.125,
         inserter_pairs = 1,
         stack_size_bonus = 1,
-        power_correction = 380 / 256, -- 1.43,
+        power_correction = 380 / 256,
     },
     speed_60 = {
         items_per_second = 60,
@@ -274,7 +272,7 @@ local function ultimate_belts_loader(previous, order, tint, speed_config)
                 stack_size = 50,
                 tint = util.color(tint) --[[@as data.Color]],
                 speed = assert(data.raw['transport-belt'][tier .. '-belt']).speed,
-                stack = STACKING_ENABLED,
+                stacking = const.stacking.none,
                 upgrade_from = auto_upgrade and previous_name or nil,
                 corpse_gfx = graphics,
                 explosion_gfx = max_loader,
@@ -313,7 +311,7 @@ local loaders = {
                 tint = util.color('ffc340d9') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt']['transport-belt'].speed,
-                stack = STACKING_ENABLED,
+                stacking = const.stacking.always,
                 upgrade_from = const:name_from_prefix(previous),
                 ingredients = function()
                     return select_data(
@@ -353,7 +351,7 @@ local loaders = {
                 tint = util.color('e31717d9') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
-                stack = STACKING_ENABLED,
+                stacking = const.stacking.always,
                 upgrade_from = const:name_from_prefix(previous),
                 ingredients = function()
                     return select_data(
@@ -395,7 +393,8 @@ local loaders = {
                 tint = util.color('43c0fad9') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
-                stack = STACKING_ENABLED,
+                -- Normal Mode needs a two-item hand to keep up with the Express belt.
+                stacking = const.stacking.speed_only,
                 upgrade_from = const:name_from_prefix(previous),
                 ingredients = function()
                     return select_data(
@@ -442,7 +441,7 @@ local loaders = {
                 tint = util.color(check_bob() and 'b700ff' or 'A8D550d9') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
-                stack = STACKING_ENABLED,
+                stacking = const.stacking.always,
                 upgrade_from = const:name_from_prefix(previous),
                 corpse_gfx = ((check_space_age() or check_turbo_belt()) and 'turbo') or 'express',
                 ingredients = function()
@@ -488,7 +487,7 @@ local loaders = {
                 tint = util.color('b7410e') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt']['transport-belt'].speed / 4,
-                stack = false,
+                stacking = const.stacking.none,
                 energy_source = energy_void,
                 research_trigger = {
                     type = 'craft-item',
@@ -538,7 +537,7 @@ local loaders = {
                 tint = util.color('2ac217') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
-                stack = STACKING_ENABLED,
+                stacking = const.stacking.none,
                 upgrade_from = const:name_from_prefix(previous),
                 corpse_gfx = max_loader,     -- animations, explosion etc.
                 entity_gfx = 'matt',
@@ -576,7 +575,7 @@ local loaders = {
                 tint = util.color('c34722') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
-                stack = STACKING_ENABLED,
+                stacking = const.stacking.none,
                 upgrade_from = const:name_from_prefix(previous),
                 corpse_gfx = max_loader,     -- animations, explosion etc.
                 entity_gfx = 'matt',
@@ -614,7 +613,7 @@ local loaders = {
                 tint = util.color('5a17c2') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
-                stack = STACKING_ENABLED,
+                stacking = const.stacking.none,
                 upgrade_from = const:name_from_prefix(previous),
                 corpse_gfx = max_loader,     -- animations, explosion etc.
                 entity_gfx = 'matt',
@@ -652,7 +651,7 @@ local loaders = {
                 tint = util.color('1146d4') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
-                stack = STACKING_ENABLED,
+                stacking = const.stacking.none,
                 upgrade_from = const:name_from_prefix(previous),
                 corpse_gfx = max_loader,     -- animations, explosion etc.
                 entity_gfx = 'matt',
@@ -690,7 +689,7 @@ local loaders = {
                 tint = util.color('a6a6a6') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
-                stack = STACKING_ENABLED,
+                stacking = const.stacking.none,
                 upgrade_from = const:name_from_prefix(previous),
                 corpse_gfx = max_loader,     -- animations, explosion etc.
                 entity_gfx = 'matt',
@@ -743,7 +742,7 @@ local loaders = {
                 tint = util.color('22ec17') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
-                stack = STACKING_ENABLED,
+                stacking = const.stacking.always,
                 upgrade_from = const:name_from_prefix(previous),
                 explosion_gfx = '',
                 ingredients = function()
@@ -780,7 +779,7 @@ local loaders = {
                 tint = util.color('d201f7') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
-                stack = STACKING_ENABLED,
+                stacking = const.stacking.none,
                 upgrade_from = const:name_from_prefix(previous),
                 explosion_gfx = '',
                 ingredients = function()
@@ -822,6 +821,7 @@ local loaders = {
                 tint = util.color('c3c3c3') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
+                stacking = const.stacking.none,
                 upgrade_from = const:name_from_prefix(previous),
                 corpse_gfx = '',             -- use basic graphics for explosion and remnants
                 ingredients = function()
@@ -877,7 +877,7 @@ local loaders = {
                 tint = util.color('1aeb2e') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
-                stack = STACKING_ENABLED,
+                stacking = const.stacking.none,
                 upgrade_from = const:name_from_prefix(previous),
                 corpse_gfx = '',             -- use basic graphics for explosion and remnants
                 ingredients = function()
@@ -916,7 +916,7 @@ local loaders = {
                 tint = util.color('eea500') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt']['transport-belt-pro'].speed,
-                stack = STACKING_ENABLED,
+                stacking = const.stacking.none,
                 upgrade_from = const:name_from_prefix(previous),
                 corpse_gfx = '',             -- use basic graphics for explosion and remnants
                 ingredients = function()
@@ -957,7 +957,7 @@ local loaders = {
                 tint = util.color('00fd53') --[[@as data.Color]],
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt']['transport-belt-pro2'].speed,
-                stack = STACKING_ENABLED,
+                stacking = const.stacking.none,
                 upgrade_from = const:name_from_prefix(previous),
                 corpse_gfx = '',             -- use basic graphics for explosion and remnants
                 ingredients = function()
@@ -1001,7 +1001,7 @@ local loaders = {
                 tint = { r = 240 / 255, g = 240 / 255, b = 240 / 255, a = 125 / 255 },
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
-                stack = STACKING_ENABLED,
+                stacking = const.stacking.none,
                 corpse_gfx = 'express',
                 ingredients = function()
                     return select_data(
@@ -1040,7 +1040,7 @@ local loaders = {
                 tint = { r = 25 / 255, g = 25 / 255, b = 25 / 255, a = 200 / 255 },
                 ---@diagnostic disable-next-line: need-check-nil
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt' .. color].speed,
-                stack = STACKING_ENABLED,
+                stacking = const.stacking.none,
                 upgrade_from = const:name_from_prefix(previous),
                 corpse_gfx = 'express',
 

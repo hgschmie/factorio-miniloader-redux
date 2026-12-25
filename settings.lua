@@ -15,7 +15,7 @@ data:extend({
         name = const.settings.default_mode,
         order = 'ab',
         setting_type = 'runtime-per-user',
-        default_value = 'normal',
+        default_value = 'speed',
         allowed_values = { 'normal', 'speed', 'lane-filter', },
     },
     {

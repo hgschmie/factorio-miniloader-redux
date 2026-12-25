@@ -186,6 +186,20 @@ end
 local function on_configuration_changed()
     This.MiniLoader:init()
 
+    -- Older Express loaders could save stacking settings before the prototype supported them.
+    if script.feature_flags.space_travel then
+        local express = const:name_from_prefix('express')
+        for _, ml_entity in pairs(This.MiniLoader:entities()) do
+            local config, loader = ml_entity.config, ml_entity.loader
+            if config.turbo_mode and ml_entity.main.valid and ml_entity.main.name == express and loader.valid then
+                local wait = config.loader_type == const.loader_direction.output and config.wait_for_full_stack == true
+                if loader.loader_belt_stack_size_override ~= config.stack_size or loader.prototype.loader_wait_for_full_stack ~= wait then
+                    This.MiniLoader:reconfigure(ml_entity)
+                end
+            end
+        end
+    end
+
     -- enable recipes if researched
     for _, force in pairs(game.forces) do
         for _, name in pairs(const.supported_type_names) do

@@ -6,7 +6,9 @@ Date: ????
     - Add Japanese localization, contributed by @omemot in PR #49.
     - Add five miniloader tiers for Ultimate Belts Space Age Plus, contributed by @goakiller900 in PR #45.
     - Add an optional 'Wait for full stack' setting for Speed Mode outputs that support belt stacking (#47). Requested by Patriot, based on a patch by @PavelPronskiy.
+    - In Space Age, Express (blue) Miniloaders now support belt stacking in Speed Mode, including lane filters. They can move up to 180 items/s and keep their saved stack size when switching modes.
   Changes:
+    - Speed Mode is now the default for new players. Existing settings, Miniloaders and blueprints keep their saved mode.
     - New Miniloaders start with 'Override belt stack size' turned off and follow the researched belt stack size. Existing overrides are preserved.
   Bugfixes:
     - loaders now correctly follow insert limits in turbo mode

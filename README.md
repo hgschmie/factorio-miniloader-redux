@@ -14,24 +14,28 @@ Miniloaders can have different modes:
 - supports undo/redo for configuration changes
 - supports parameterized blueprints
 - supports migrating 1.1 games from the "old" Miniloaders to Miniloader (Redux) with a startup setting
-- when stacking is available (Space Age), stacking is supported by "Vanilla", Fast and Turbo loaders
+- In Space Age, all four standard tiers support belt stacking in Speed Mode.
 
-There are three tiers in the base game ("Vanilla", Fast and Express) and four when playing Space Age (adds Turbo mode) which match the belt speeds.
+The base game has three tiers (Standard, Fast and Express). Space Age adds the Turbo tier. Each tier matches its belt speed.
+
+New stackable Miniloaders use the researched belt stack size. Existing Express (blue) Miniloaders keep their saved mode and stack setting. To enable stacking on an older Express output, turn on **Speed Mode** and clear **Override belt stack size** to use the researched size.
 
 A simple "chute" loader is available early in the game (enable in Startup settings). The chute loader only supports normal mode and has no GUI.
 
 ## Operation Modes
 
-### _Normal mode_ (which is the default)
+### _Normal mode_
 
 - supports sideloading from/to a belt
 - In Space Age, supports spoilage priority
+- Express Miniloaders output single items at 45 items/s on an Express belt.
 - degrades with belts above 240 items/sec (The fastest "official" in-game belts are Space Age Turbo Belts, which move at 60 items/sec)
 
-### _Speed mode_
+### _Speed mode_ (default)
 
 - can only interact with entities that are a container or container-like (e.g. cargo wagons or assembly machines)
 - supports speeds up to 480 items/sec
+- Express Miniloaders support stacks of up to four items in Space Age, for a maximum of 180 items/s. This also works with lane filters.
 - On output miniloaders that support belt stacking, enable **Wait for full stack** to send only complete stacks. For example, with a belt stack size of four, three items stay in the container until a fourth arrives. This option is off by default and also works with lane filters.
 
 ### _Lane filter mode_
@@ -66,9 +70,9 @@ I am open to support additional tiers from other mods from PRs but I do not plan
 
 ## Limitations
 
-- High speed (> 120 items/sec) miniloaders will only achieve maximum throughput when using Speed Mode.
+- Modded tiers with an unstacked belt speed above 120 items/s may need Speed Mode for maximum throughput.
 - When sideloading in Normal Mode onto a belt with High speed miniloaders, they may spray items across both lanes of the belt they are loading to.
-- Stacking (in Space Age) is only available for some Miniloaders. Stacking for the "Turbo" miniloader is equivalent to the pre-1.0 Stacking miniloader. Existing Stacking Miniloaders are converted to "Turbo" Miniloaders.
+- Stacking support varies for tiers added by other mods. Pre-1.0 Stacking Miniloaders are converted to Turbo Miniloaders.
 
 ### Blueprint compatibility
 
@@ -118,9 +122,9 @@ See [adding more miniloaders for other mods](https://github.com/hgschmie/factori
 
 ### Default Mode (Runtime, per User)
 
-Controls which mode a newly constructed Loader uses (Normal, Speed Mode, Lane Filter)
+Choose Normal, Speed Mode or Lane Filter for newly placed Miniloaders. Existing Miniloaders, blueprints and upgrades keep their saved mode.
 
-Default value is "Normal".
+The default for new players is **Speed Mode**. Existing players keep their saved preference. Choose Normal if you usually sideload belts or use spoilage priority.
 
 ### Loader Snapping (Runtime, per Map)
 

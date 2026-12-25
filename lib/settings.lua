@@ -7,7 +7,7 @@ local const = require('lib.constants')
 ---@type ff2.ModSettings
 local Settings = {
     player = {
-        [const.settings_names.default_mode] = { key = const.settings.default_mode, value = 'normal', },
+        [const.settings_names.default_mode] = { key = const.settings.default_mode, value = 'speed', },
     },
     runtime = {
         [const.settings_names.loader_snapping] = { key = const.settings.loader_snapping, value = true, },

@@ -42,7 +42,7 @@
 ---@field corpse_gfx string? Optional, if missing use the prefix. Selects remnants graphics.
 ---@field belt_gfx string? Optional, if missing use the loader tier. Selects belt animation set.
 ---@field entity_gfx string? Graphics variant for miniloader graphics
----@field stack boolean? If true, supports stacking
+---@field stacking miniloader.Stacking Modes that support belt stacking in Space Age
 ---@field nerf_mode boolean? Turn off all the nice features and make the loader really dumb.
 ---@field belt_color_selector fun(loader: LoaderPrototype, name: string)?
 ---@field prototype_processor miniloader.PrototypeProcessor?

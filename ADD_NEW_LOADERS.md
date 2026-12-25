@@ -8,14 +8,14 @@ There was a long explanation here on how to compute throughput and speed. Doing 
 
 Going faster than 240 items/s required some reconfiguration of the pickup and dropoff points in normal mode.
 
-| Belt Tier            | Speed (items/sec) | Rotation Speed | Inserter Count | Hand Size | Speed (in/out/both)| Stacking capable |
+| Belt Tier            | Belt (items/sec)  | Rotation Speed | Inserter Count | Hand Size | In / out / pair    | Stacking capable |
 |----------------------|-------------------|----------------|----------------|-----------|--------------------|------------------|
-| Chute                | 3.75              | 0.01875        | 2              | 1         | 3/4/4              | nerfed           |
+| Chute                | 3.75              | 0.01875        | 2              | 1         | 3/4/4              |                  |
 | Standard             | 15                | 0.075          | 2              | 1         | 15/15/15           | yes              |
 | Fast                 | 30                | 0.125          | 2              | 1         | 30/30/30           | yes              |
-| Express              | 45                | 0.125          | 2              | 2         | 48/48/45           |                  |
-| Turbo (*)            | 60                | 0.25           | 2              | 1         | 60/60/60           | yes              |
-| Bob Basic            | 7.5               | 0.046875       | 2              | 1         | 8/9/7.5            | nerfed           |
+| Express              | 45                | 0.125          | 2              | 2         | 48/48/45           | Speed Mode only  |
+| Turbo (*)            | 60                | 0.25           | 2              | 1         | 96/100/60          | yes              |
+| Bob Basic            | 7.5               | 0.046875       | 2              | 1         | 8/9/7.5            |                  |
 | Bob Ultimate         | 75                | 0.1875         | 2              | 3         | 75/75/75           |                  |
 | Krastorio Advanced   | 60                | 0.25           | 2              | 1         | 60/60/60           | yes              |
 | Krastorio Superior   | 90                | 0.25           | 2              | 4         | 90/90/90           |                  |
@@ -29,13 +29,23 @@ Going faster than 240 items/s required some reconfiguration of the pickup and dr
 | SE Space Belt        | 45                | 0.125          | 2              | 2         | 48/48/45           |                  |
 | SE Deep Space Belt   | 90                | 0.25           | 2              | 4         | 90/90/90           |                  |
 
-Only Miniloaders with a Hand Size of 1 can enable stack mode. "nerfed" means that the loader would support stacking but it is explicitly disabled.
+Set `stacking` on each template using the values from `const.stacking`. The game must support belt stacking for these settings to take effect.
 
-Speed measured:
+| Value | Normal Mode | Speed Mode, including lane filters |
+| --- | --- | --- |
+| `const.stacking.none` | No | No |
+| `const.stacking.speed_only` | No | Yes |
+| `const.stacking.always` | Yes | Yes |
 
-- in:  Output from a fast belt (faster than the miniloader), onto a chest
-- out: Output to a fast best (faster than the miniloader), from a chest
-- both: Input/Output from/to a belt of the same tier, chest at both ends
+Normal Mode stacking requires `stack_size_bonus = 0`. Express needs two items per hand to keep up with its belt, so it uses `speed_only`. Express and the Space Exploration space belt share `speed_45` and set their stacking support independently.
+
+The three measurements are items/s in Normal Mode with single items on the belt.
+
+- **In** measures one Miniloader moving items from a faster belt into a chest.
+- **Out** measures one Miniloader moving items from a chest onto a faster belt.
+- **Pair** measures two Miniloaders moving items between chests over a belt of their own tier.
+
+The Express and Turbo input and output measurements use Matt's Logistics belts rated at 180, 270 and 450 items/s before stacking research, with the override off. In Speed Mode the tier limits apply even on faster belts. Four-item stacks give Express 180 items/s and Turbo 240 items/s.
 
 (+) Using high speed mode. This shifts the pickup points for some loaders to allow going past 240 items/sec.
 (*) Starting with 0.13.1, bob will activate the "turbo" loader instead of using a dedicated "bob-turbo" loader. Old entities will be transparently migrated.
@@ -107,6 +117,7 @@ template.loaders = {
             return {
                 subgroup = 'belt',
                 stack_size = 50,
+                stacking = const.stacking.none,
             }
         end,
     },
@@ -136,6 +147,7 @@ template.loaders = {
             return {
                 subgroup = 'belt',
                 stack_size = 50,
+                stacking = const.stacking.none,
                 tint = util.color('c3c3c3'),
             }
         end,
@@ -170,6 +182,7 @@ template.loaders = {
                 order = 'd[a]-l', -- slower than standard, faster than chute
                 subgroup = 'belt',
                 stack_size = 50,
+                stacking = const.stacking.none,
                 tint = util.color('c3c3c3'),
             }
         end,
@@ -192,6 +205,7 @@ template.loaders = {
                 order = 'd[a]-l', -- slower than standard, faster than chute
                 subgroup = 'belt',
                 stack_size = 50,
+                stacking = const.stacking.none,
                 tint = util.color('c3c3c3'),
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 upgrade_from = const:name_from_prefix(previous),
@@ -223,6 +237,7 @@ template.loaders = {
                 order = 'd[a]-l', -- slower than standard, faster than chute
                 subgroup = 'belt',
                 stack_size = 50,
+                stacking = const.stacking.none,
                 tint = util.color('c3c3c3'),
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 upgrade_from = const:name_from_prefix(previous),
@@ -259,6 +274,7 @@ template.loaders = {
                 order = 'd[a]-l', -- slower than standard, faster than chute
                 subgroup = 'belt',
                 stack_size = 50,
+                stacking = const.stacking.none,
                 tint = util.color('c3c3c3'),
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 upgrade_from = const:name_from_prefix(previous),
@@ -303,6 +319,7 @@ template.loaders = {
                 order = 'd[a]-l', -- slower than standard, faster than chute
                 subgroup = 'belt',
                 stack_size = 50,
+                stacking = const.stacking.none,
                 tint = util.color('c3c3c3'),
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 upgrade_from = const:name_from_prefix(previous),
@@ -339,6 +356,7 @@ The basic loader is very early in the game, so it should be triggered by a resea
                 order = 'd[a]-l', -- slower than standard, faster than chute
                 subgroup = 'belt',
                 stack_size = 50,
+                stacking = const.stacking.none,
                 tint = util.color('c3c3c3'),
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 upgrade_from = const:name_from_prefix(previous),
@@ -374,7 +392,7 @@ Speed is defined as a table with five attributes:
 - `items_per_second` - only used for the display text. For Bob Basic this is 7.5
 - `rotation_speed` - defines how quick the inserters move. For Bob Basic, the right value is 0.046875
 - `inserter_pairs` - number of inserter pairs used. Usually 1 but for higher speeds, more than pair might be needed
-- `stack_size_bonus` - number of additional items moved with each inserter rotation. Must be a positive integer.
+- `stack_size_bonus` - number of additional items moved with each inserter rotation. Use a nonnegative integer.
 - `power_correction` - difference between max power consumption of the loader in Speed mode and the inserters in normal mode. It is the peak consumption of the inserters divided by the peak consumption of the loader.
 
 ``` lua
@@ -387,6 +405,7 @@ Speed is defined as a table with five attributes:
                 order = 'd[a]-l', -- slower than standard, faster than chute
                 subgroup = 'belt',
                 stack_size = 50,
+                stacking = const.stacking.none,
                 tint = util.color('c3c3c3'),
                 speed = data.raw['transport-belt'][dash_prefix .. 'transport-belt'].speed,
                 upgrade_from = const:name_from_prefix(previous),
@@ -419,7 +438,7 @@ Additional things that can be defined in a loader template:
 - `localized_name` - controls the localized name of the mini loader. Rarely needed to change.
 - `unit` - defines the [TechnologyUnit](https://lua-api.factorio.com/latest/types/TechnologyUnit.html) to research this miniloader. If undefined and no `research_trigger` is defined, the value of the first prerequisite is used.
 - `energy_source` - set the energy source and consumption. This is normally auto-computed based on the loader speed. It can be set here to adjust or use a different energy source (e.g. the chute uses `void` as it does not need electric energy). It should be a function that returns two values, one [EnergySource](https://lua-api.factorio.com/latest/types/BaseEnergySource.html) and an [Energy](https://lua-api.factorio.com/latest/types/Energy.html) value.
-- `stack` - enable stacking support for the internal inserters. When `stack` is enabled and no hand size bonus is defined in the speed settings, some settings are locked:
+- `stacking` selects the supported modes. With `const.stacking.always` and stacking available, the internal inserters use the following settings.
   - `bulk` is `true`
   - `grab_less_to_match_belt_stack` is `true`
   - `stack_size_bonus` is 4

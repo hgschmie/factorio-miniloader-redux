@@ -168,6 +168,13 @@ Constants.loader_direction = {
     output = 'output',
 }
 
+---@enum miniloader.Stacking
+Constants.stacking = {
+    none = 'none',
+    speed_only = 'speed_only',
+    always = 'always',
+}
+
 --------------------------------------------------------------------------------
 -- settings
 --------------------------------------------------------------------------------
