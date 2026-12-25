@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 2.3.0
-Date: ????
+Date: 2026-12-25
   Minor Features:
     - Add PRO-1 and PRO-2 miniloaders for 'Advanced Furnaces 2: Improved' on Factorio 2.1.
     - Add Japanese localization, contributed by @omemot in PR #49.
