@@ -86,10 +86,38 @@ end
 ---@return framework.gui.element_definition ui
 local function turbo_gui(gui, ml_entity)
     local gui_events = gui.gui_events
+    local config = ml_entity.config
+
+    ---@type framework.gui.element_definition[]
+    local options = {
+        {
+            type = 'checkbox',
+            caption = { '', { const:locale('lane_filter') }, ' [img=info]' },
+            tooltip = { const:locale('lane_filter_tooltip') },
+            name = 'lane_filter',
+            handler = { [defines.events.on_gui_checked_state_changed] = gui_events.onToggleLaneFilter },
+            state = config.lane_filter or false,
+            enabled = config.turbo_mode,
+        },
+    }
+    -- Express only supports stacking in Speed Mode. Keep its option visible in both modes.
+    local full_stack_loader = const.loader_name(ml_entity.main.name, true, config.lane_filter, true)
+    if const.supported_loaders[full_stack_loader] then
+        options[#options + 1] = {
+            type = 'checkbox',
+            caption = { '', { const:locale('wait_for_full_stack') }, ' [img=info]' },
+            tooltip = { const:locale('wait_for_full_stack_tooltip') },
+            name = 'wait_for_full_stack',
+            handler = { [defines.events.on_gui_checked_state_changed] = gui_events.onToggleWaitForFullStack },
+            state = config.wait_for_full_stack == true,
+            enabled = config.turbo_mode and config.loader_type == const.loader_direction.output,
+        }
+    end
 
     return {
         type = 'flow',
         direction = 'horizontal',
+        style_mods = { vertical_align = 'top', horizontally_stretchable = true },
         children = {
             {
                 type = 'checkbox',
@@ -97,24 +125,17 @@ local function turbo_gui(gui, ml_entity)
                 tooltip = { const:locale('turbo_mode_tooltip') },
                 name = 'turbo_mode',
                 handler = { [defines.events.on_gui_checked_state_changed] = gui_events.onToggleTurboMode },
-                state = ml_entity.config.turbo_mode or false,
-                enabled = true,
+                state = config.turbo_mode or false,
             },
             {
                 type = 'empty-widget',
-                style_mods = {
-                    horizontally_stretchable = true,
-                    horizontally_squashable = true,
-                },
+                style_mods = { horizontally_stretchable = true, horizontally_squashable = true },
             },
             {
-                type = 'checkbox',
-                caption = { '', { const:locale('lane_filter') }, ' [img=info]' },
-                tooltip = { const:locale('lane_filter_tooltip') },
-                name = 'lane_filter',
-                handler = { [defines.events.on_gui_checked_state_changed] = gui_events.onToggleLaneFilter },
-                state = ml_entity.config.lane_filter or false,
-                enabled = true,
+                type = 'flow',
+                direction = 'vertical',
+                style_mods = { horizontal_align = 'left' },
+                children = options,
             },
         },
     }
@@ -171,19 +192,7 @@ function Gui.getUi(gui)
 
     if ml_entity.config.nerf_mode then return nil end
 
-    local children = { turbo_gui(gui, ml_entity) }
-    if ml_entity.loader.prototype.loader_adjustable_belt_stack_size then
-        children[#children + 1] = {
-            type = 'checkbox',
-            caption = { '', { const:locale('wait_for_full_stack') }, ' [img=info]' },
-            tooltip = { const:locale('wait_for_full_stack_tooltip') },
-            name = 'wait_for_full_stack',
-            handler = { [defines.events.on_gui_checked_state_changed] = gui.gui_events.onToggleWaitForFullStack },
-            state = ml_entity.config.wait_for_full_stack == true,
-            enabled = ml_entity.config.turbo_mode and ml_entity.config.loader_type == const.loader_direction.output,
-        }
-    end
-    children[#children + 1] = spill_gui(gui, ml_entity)
+    local children = { turbo_gui(gui, ml_entity), spill_gui(gui, ml_entity) }
 
     if This.MiniLoader.spoiling then
         children[#children + 1] = spoilage_gui(gui)
