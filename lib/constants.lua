@@ -81,15 +81,28 @@ end
 -- Base name
 Constants.miniloader_name = Constants:with_prefix(Constants.name)
 
-local loader_postfix = { '-l', '-turbo-l', '-turbo-lf-l' }
+local loader_postfix = {
+    normal = '-l',
+    turbo = '-turbo-l',
+    lane = '-turbo-lf-l',
+    full = '-turbo-full-l',
+    lane_full = '-turbo-lf-full-l',
+}
 
 ---@param name string
 ---@param turbo boolean?
 ---@param lane_filter boolean?
+---@param wait_for_full_stack boolean?
 ---@return string loader_name
-function Constants.loader_name(name, turbo, lane_filter)
-    if lane_filter then assert(turbo) end
-    return name .. loader_postfix[(turbo and 1 or 0) + (lane_filter and 1 or 0) + 1]
+function Constants.loader_name(name, turbo, lane_filter, wait_for_full_stack)
+    if not turbo then
+        assert(not lane_filter)
+        return name .. loader_postfix.normal
+    end
+    if wait_for_full_stack then
+        return name .. (lane_filter and loader_postfix.lane_full or loader_postfix.full)
+    end
+    return name .. (lane_filter and loader_postfix.lane or loader_postfix.turbo)
 end
 
 ---@param name string
@@ -229,13 +242,9 @@ if script then
             local inserter_data = assert(prototypes.mod_data[Constants.name]).data[prototype_name]
             ---@cast inserter_data miniloader.ModData
 
-            if inserter_data.nerf_mode then
-                local loader_name = Constants.loader_name(prototype_name)
-                Constants.supported_loaders[loader_name] = true
-                Constants.supported_loader_names[#Constants.supported_loader_names + 1] = loader_name
-            else
-                for _, postfix in pairs(loader_postfix) do
-                    local loader_name = prototype_name .. postfix
+            for _, postfix in pairs(loader_postfix) do
+                local loader_name = prototype_name .. postfix
+                if (not inserter_data.nerf_mode or postfix == loader_postfix.normal) and prototypes.entity[loader_name] then
                     Constants.supported_loaders[loader_name] = true
                     Constants.supported_loader_names[#Constants.supported_loader_names + 1] = loader_name
                 end

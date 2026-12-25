@@ -28,6 +28,7 @@ local function get_gui_event_definition()
             onSpoilPriority = Gui.onSpoilPriority,
             onToggleTurboMode = Gui.onToggleTurboMode,
             onToggleLaneFilter = Gui.onToggleLaneFilter,
+            onToggleWaitForFullStack = Gui.onToggleWaitForFullStack,
             onSpillMode = Gui.onSpillMode,
         },
         callback = Gui.guiUpdater,
@@ -170,12 +171,19 @@ function Gui.getUi(gui)
 
     if ml_entity.config.nerf_mode then return nil end
 
-    local children = {}
-
-    if not ml_entity.config.nerf_mode then
-        children[#children + 1] = turbo_gui(gui, ml_entity)
-        children[#children + 1] = spill_gui(gui, ml_entity)
+    local children = { turbo_gui(gui, ml_entity) }
+    if ml_entity.loader.prototype.loader_adjustable_belt_stack_size then
+        children[#children + 1] = {
+            type = 'checkbox',
+            caption = { '', { const:locale('wait_for_full_stack') }, ' [img=info]' },
+            tooltip = { const:locale('wait_for_full_stack_tooltip') },
+            name = 'wait_for_full_stack',
+            handler = { [defines.events.on_gui_checked_state_changed] = gui.gui_events.onToggleWaitForFullStack },
+            state = ml_entity.config.wait_for_full_stack == true,
+            enabled = ml_entity.config.turbo_mode and ml_entity.config.loader_type == const.loader_direction.output,
+        }
     end
+    children[#children + 1] = spill_gui(gui, ml_entity)
 
     if This.MiniLoader.spoiling then
         children[#children + 1] = spoilage_gui(gui)
@@ -252,6 +260,17 @@ end
 
 ---@param event EventData.on_gui_checked_state_changed
 ---@param gui framework.gui
+function Gui.onToggleWaitForFullStack(event, gui)
+    local ml_entity = This.MiniLoader:getEntity(gui.entity_id)
+    if not ml_entity then return end
+
+    ml_entity.config.wait_for_full_stack = event.element.state or false
+    -- Apply the prototype change even if the player immediately closes the GUI.
+    Gui.guiUpdater(gui)
+end
+
+---@param event EventData.on_gui_checked_state_changed
+---@param gui framework.gui
 function Gui.onSpillMode(event, gui)
     local ml_entity = This.MiniLoader:getEntity(gui.entity_id)
     if not ml_entity then return end
@@ -301,6 +320,12 @@ local function update_gui(gui, ml_entity)
 
     lane_filter.state = ml_entity.config.lane_filter
     lane_filter.enabled = turbo_mode.state
+
+    local wait_for_full_stack = gui:findElement('wait_for_full_stack')
+    if wait_for_full_stack then
+        wait_for_full_stack.state = ml_entity.config.wait_for_full_stack == true
+        wait_for_full_stack.enabled = turbo_mode.state and ml_entity.config.loader_type == const.loader_direction.output
+    end
 
     local spill_stuck_items = assert(gui:findElement('spill_stuck_items'))
     local discard_stuck_items = assert(gui:findElement('discard_stuck_items'))

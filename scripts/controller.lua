@@ -130,14 +130,25 @@ end
 
 ---@param main LuaEntity
 ---@param config miniloader.Config
+---@return string
+local function loader_name(main, config)
+    local lane_filter = config.turbo_mode and config.lane_filter
+    if config.turbo_mode and config.wait_for_full_stack and config.loader_type == const.loader_direction.output then
+        -- Settings can be pasted or upgraded onto a tier without belt stacking.
+        local name = const.loader_name(main.name, true, lane_filter, true)
+        if const.supported_loaders[name] then return name end
+    end
+    return const.loader_name(main.name, config.turbo_mode, lane_filter)
+end
+
+---@param main LuaEntity
+---@param config miniloader.Config
 ---@return LuaEntity? loader
 local function create_loader(main, config)
-    local name = const.loader_name(main.name, config.turbo_mode, config.lane_filter and config.turbo_mode)
-
     -- create the loader with the same orientation as the inserter. Then look in front of the
     -- loader and snap the direction for it.
     local loader = main.surface.create_entity {
-        name = name,
+        name = loader_name(main, config),
         position = main.position,
         direction = This.Snapping:compute_loader_direction(config),
         force = main.force,
@@ -500,8 +511,7 @@ function Controller:reconfigure(ml_entity)
 
     local config = ml_entity.config
 
-    local state = ml_entity.state
-    local change_mode = (config.turbo_mode ~= state.turbo_mode) or (config.lane_filter ~= state.lane_filter)
+    local change_mode = ml_entity.loader.name ~= loader_name(ml_entity.main, config)
 
     ---@type integer[]
     local player_guis = {}
@@ -529,9 +539,6 @@ function Controller:reconfigure(ml_entity)
     if not config.turbo_mode then
         configure_regular_mode(ml_entity)
     end
-
-    state.turbo_mode = config.turbo_mode
-    state.lane_filter = config.lane_filter
 
     This.Config:resyncEntities(ml_entity)
 

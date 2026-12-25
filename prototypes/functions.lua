@@ -474,6 +474,16 @@ local function create_entity(params)
     })
 
     data:extend { inserter, hidden_inserter, loader, turbo_loader, lane_filter_loader }
+
+    -- Factorio fixes wait_for_full_stack on the prototype, so only stacking tiers need variants.
+    if can_stack then
+        for _, source in ipairs { turbo_loader, lane_filter_loader } do
+            local full_stack_loader = util.copy(source)
+            full_stack_loader.name = const.loader_name(entity_name, true, source.per_lane_filters, true)
+            full_stack_loader.wait_for_full_stack = true
+            data:extend { full_stack_loader }
+        end
+    end
 end
 
 ---@param params miniloader.LoaderTemplate

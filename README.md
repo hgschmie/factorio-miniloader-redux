@@ -32,6 +32,7 @@ A simple "chute" loader is available early in the game (enable in Startup settin
 
 - can only interact with entities that are a container or container-like (e.g. cargo wagons or assembly machines)
 - supports speeds up to 480 items/sec
+- On output miniloaders that support belt stacking, enable **Wait for full stack** to send only complete stacks. For example, with a belt stack size of four, three items stay in the container until a fourth arrives. This option is off by default and also works with lane filters.
 
 ### _Lane filter mode_
 
