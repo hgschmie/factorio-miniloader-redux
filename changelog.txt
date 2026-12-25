@@ -1,5 +1,5 @@
 ---------------------------------------------------------------------------------------------------
-Version: 2.2.6
+Version: 2.3.0
 Date: ????
   Minor Features:
     - Add PRO-1 and PRO-2 miniloaders for 'Advanced Furnaces 2: Improved' on Factorio 2.1.
