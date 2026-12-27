@@ -2,6 +2,7 @@
 Version: 2.3.1
 Date: ????
   Changes:
+    - Miniloaders now support higher belt stack limits set by other mods, including stacks of eight in Pyanodon. Thanks to @Magnarion for the suggestion on the Mod Portal.
 ---------------------------------------------------------------------------------------------------
 Version: 2.3.0
 Date: 2026-12-25

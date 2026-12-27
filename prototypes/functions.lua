@@ -169,9 +169,11 @@ local function create_entity(params)
     -- can not go faster than 0.5 (max half a rotation per tick - see https://wiki.factorio.com/inserters#Rotation_Speed)
     assert(speed_config.rotation_speed <= 0.5, ('Rotation speed: %.2f'):format(speed_config.rotation_speed))
 
-    local stacking = feature_flags.space_travel and params.stacking or const.stacking.none
+    local stack_limit = assert(data.raw['utility-constants'].default).max_belt_stack_size
+    local stacking = feature_flags.space_travel and stack_limit > 1 and params.stacking or const.stacking.none
     local normal_mode_stacking = stacking == const.stacking.always
     local speed_mode_stacking = normal_mode_stacking or stacking == const.stacking.speed_only
+    local normal_stack_limit = normal_mode_stacking and stack_limit or 1
     assert(not normal_mode_stacking or speed_config.stack_size_bonus == 0, entity_name .. ' needs a single-item hand for Normal Mode stacking')
 
     local description = {
@@ -268,8 +270,9 @@ local function create_entity(params)
         bulk                                  = normal_mode_stacking,
         wait_for_full_hand                    = false,
         grab_less_to_match_belt_stack         = normal_mode_stacking,
+        -- Keep the Space Age hand bonus. Final fixes raise it if a belt stack needs a larger hand.
         stack_size_bonus                      = normal_mode_stacking and 4 or speed_config.stack_size_bonus,
-        max_belt_stack_size                   = normal_mode_stacking and 4 or 1,
+        max_belt_stack_size                   = normal_stack_limit,
         enter_drop_mode_if_held_stack_spoiled = normal_mode_stacking,
 
         ---@diagnostic disable-next-line: undefined-global
@@ -417,7 +420,7 @@ local function create_entity(params)
         energy_source               = drain_primary_energy,
         energy_per_item             = per_item,
 
-        max_belt_stack_size        = normal_mode_stacking and 4 or 1,
+        max_belt_stack_size        = normal_stack_limit,
         adjustable_belt_stack_size = normal_mode_stacking,
         wait_for_full_stack        = false,
         respect_insert_limits      = true,
@@ -468,7 +471,7 @@ local function create_entity(params)
         container_distance          = 1,
         allow_rail_interaction      = true,
         allow_container_interaction = true,
-        max_belt_stack_size         = speed_mode_stacking and 4 or 1,
+        max_belt_stack_size         = speed_mode_stacking and stack_limit or 1,
         adjustable_belt_stack_size  = speed_mode_stacking,
     })
 

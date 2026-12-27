@@ -77,6 +77,22 @@ if Framework.settings:startup_setting(const.settings_names.migrate_loaders) then
     end
 end
 
+-- Mods can raise the belt stack limit during data-updates, after we build our prototypes.
+local stack_limit = assert(data.raw['utility-constants'].default).max_belt_stack_size
+if feature_flags.space_travel and stack_limit > 1 then
+    for _, kind in pairs { 'loader-1x1', 'inserter' } do
+        for name, prototype in pairs(data.raw[kind]) do
+            if name:starts_with(const.prefix) and (prototype.max_belt_stack_size or 1) > 1 then
+                prototype.max_belt_stack_size = stack_limit
+                if kind == 'inserter' then
+                    -- The hand already holds one item before the bonus.
+                    prototype.stack_size_bonus = math.max(prototype.stack_size_bonus or 0, stack_limit - 1)
+                end
+            end
+        end
+    end
+end
+
 if Framework.settings:startup_setting(const.settings_names.sanitize_loaders) then
     for _, loader in pairs(data.raw['loader-1x1']) do
         if loader.collision_mask then
