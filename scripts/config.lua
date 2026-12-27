@@ -23,6 +23,8 @@ local function get_default_config()
         turbo_mode = false,
         lane_filter = false,
         wait_for_full_stack = false,
+        input_networks = { red = true, green = true },
+        output_networks = { red = true, green = true },
         circuit_set_filters = false,
         circuit_enable_disable = false,
         circuit_condition = { constant = 0, comparator = '<' },
@@ -42,6 +44,8 @@ end
 --- keys are for entity attributes, values are for blueprint entities
 ---@type table<string, string>
 local CONTROL_BEHAVIOR_KEYS = {
+    input_networks = 'input_networks',
+    output_networks = 'output_networks',
     circuit_set_filters = 'circuit_set_filters',
     circuit_enable_disable = 'circuit_enabled',
     circuit_condition = 'circuit_condition',

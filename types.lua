@@ -73,6 +73,8 @@
 ---@field turbo_mode boolean                             1.0 Run in "turbo" mode (only belt <-> container, but very fast)
 ---@field lane_filter boolean                            1.0 Only two filters, one for each lane
 ---@field wait_for_full_stack boolean                    Only output complete belt stacks in Speed Mode
+---@field input_networks CircuitNetworkSelection         Circuit wires used to read signals
+---@field output_networks CircuitNetworkSelection        Circuit wires used to report transfers
 ---@field circuit_set_filters boolean                    1.0 Inserter/Loader circuit_set_filters
 ---@field circuit_enable_disable boolean                 1.0 Inserter/Loader circuit_enable_disable
 ---@field circuit_condition CircuitConditionDefinition?  1.0 Inserter/Loader circuit_condition
