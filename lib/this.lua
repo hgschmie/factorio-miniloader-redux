@@ -6,6 +6,7 @@ local const = require('lib.constants')
 
 ---@class MiniLoaderMod
 ---@field other_mods table<string, string>
+---@field remote_apis table<string, string>?
 ---@field settings ff2.ModSettings
 ---@field MiniLoader miniloader.Controller
 ---@field Snapping miniloader.Snapping
