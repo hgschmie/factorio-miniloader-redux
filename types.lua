@@ -56,6 +56,9 @@
 -- scripts/controller.lua
 ----------------------------------------------------------------------------------------------------
 
+---@class (partial) FactorioStorage
+---@field ml_data miniloader.Storage?
+
 ---@class miniloader.Storage
 ---@field count integer
 ---@field by_main table<integer, miniloader.Data>

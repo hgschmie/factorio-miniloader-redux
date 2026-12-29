@@ -3,6 +3,10 @@
 --- framework types
 ----------------------------------------------------------------------------------------------------
 
+---@class (partial) FactorioStorage
+---@field framework table<string, any>?
+storage = {}
+
 ----------------------------------------------------------------------------------------------------
 --- ghost_manager.lua
 ----------------------------------------------------------------------------------------------------
@@ -53,7 +57,7 @@
 ---@alias FrameworkSettingValue (int)|(double)|(boolean)|(string)|(Color)
 
 ---@class FrameworkSetting
----@field key string?
+---@field key string
 ---@field value FrameworkSettingValue
 
----@alias FrameworkSettingsGroup table<string?, FrameworkSetting>
+---@alias FrameworkSettingsGroup table<string, FrameworkSetting>
