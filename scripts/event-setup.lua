@@ -184,7 +184,7 @@ end
 --------------------------------------------------------------------------------
 
 local function on_configuration_changed()
-    This.MiniLoader:init()
+    This:init()
 
     -- Older Express loaders could save stacking settings before the prototype supported them.
     if script.feature_flags.space_travel then
@@ -346,7 +346,7 @@ end
 --------------------------------------------------------------------------------
 
 local function on_init()
-    This.MiniLoader:init()
+    This:init()
     register_events()
 end
 

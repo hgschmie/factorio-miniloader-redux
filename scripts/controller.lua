@@ -71,17 +71,6 @@ end
 
 ------------------------------------------------------------------------
 
---- Called when the mod is initialized
-function Controller:init()
-    ---@type miniloader.Storage
-    storage.ml_data = storage.ml_data
-        or {
-            count = 0,
-            by_main = {},
-            open_guis = {},
-        }
-end
-
 ------------------------------------------------------------------------
 -- attribute getters/setters
 ------------------------------------------------------------------------
@@ -89,38 +78,41 @@ end
 --- Returns the registered total count
 ---@return integer count The total count of miniloaders
 function Controller:entityCount()
-    return storage.ml_data.count
+    return This.storage().count
 end
 
 --- Returns data for all miniloaders.
 ---@return table<integer, miniloader.Data> entities
 function Controller:entities()
-    return storage.ml_data.by_main
+    return This.storage().by_main
 end
 
 --- Returns data for a given miniloader
 ---@param entity_id uint64? main unit number (== entity id)
 ---@return miniloader.Data? entity
 function Controller:getEntity(entity_id)
-    return storage.ml_data.by_main[entity_id]
+    return This.storage().by_main[entity_id]
 end
 
 --- Sets or clears a miniloader entity.
 ---@param entity_id uint64 The unit_number of the primary
 ---@param ml_entity miniloader.Data?
 function Controller:setEntity(entity_id, ml_entity)
-    assert((ml_entity ~= nil and storage.ml_data.by_main[entity_id] == nil) or (ml_entity == nil and storage.ml_data.by_main[entity_id] ~= nil))
+
+    local ml_data = This:storage()
+
+    assert((ml_entity ~= nil and ml_data.by_main[entity_id] == nil) or (ml_entity == nil and ml_data.by_main[entity_id] ~= nil))
 
     if (ml_entity) then
         assert(Is.Valid(ml_entity.main) and ml_entity.main.unit_number == entity_id)
     end
 
-    storage.ml_data.by_main[entity_id] = ml_entity
-    storage.ml_data.count = storage.ml_data.count + ((ml_entity and 1) or -1)
+    ml_data.by_main[entity_id] = ml_entity
+    ml_data.count = ml_data.count + ((ml_entity and 1) or -1)
 
-    if storage.ml_data.count < 0 then
-        storage.ml_data.count = table_size(storage.ml_data.by_main)
-        Framework.logger.log(0, 'setEntity', 'Miniloader count got negative (bug), size is now: %d', function() return storage.ml_data.count end)
+    if ml_data.count < 0 then
+        ml_data.count = table_size(ml_data.by_main)
+        Framework.logger.log(0, 'setEntity', 'Miniloader count got negative (bug), size is now: %d', function() return ml_data.count end)
     end
 end
 

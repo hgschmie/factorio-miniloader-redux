@@ -46,4 +46,17 @@ function This.framework_init()
     }
 end
 
+function This:init()
+    storage.ml_data = storage.ml_data or {
+            count = 0,
+            by_main = {},
+            open_guis = {},
+        }
+end
+
+---@return miniloader.Storage
+function This.storage()
+    return assert(storage.ml_data)
+end
+
 return This
